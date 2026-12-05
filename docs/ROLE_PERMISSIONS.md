@@ -10,20 +10,23 @@ The [Phase I report](reference/IntelliLearn_Report.pdf) describes role responsib
 | Student | Own profile, own role assignment and its matching role definition. | Own profile's `full_name` only. |
 | Teacher | Own profile, own role assignment and its matching role definition. Own active allocations for an in-session division, plus only their linked subjects, divisions, branches, semesters and academic sessions. | Own profile's `full_name` only. |
 | Placement Officer or Recruiter | Own profile, own role assignment and its matching role definition. | None. |
-| Administrator | All rows in the nine foundation tables for account and institutional oversight. | None until the administrative workflow is approved. |
+| Administrator | All rows in the nine foundation tables for account and institutional oversight. | None. Administrative mutations use authorized server operations. |
 
 An in-session allocation falls between the session's start and end dates, inclusive, in the institution's `Asia/Kolkata` time zone. Expired, future and inactive allocations grant no teacher access. Historical teacher access requires a future explicit authorization rule. Teachers gain no access to other people's profiles. Student access to class-specific records depends on a future verified enrollment.
 
 ### Database enforcement
 
 - RLS protects all nine tables. Table grants allow `authenticated` to select policy-visible rows and update only `profiles.full_name`. The profile update policy checks active role and ownership before and after the edit. Signed-out and service-role API requests have no grants on the foundation tables. [Supabase RLS and grants](https://supabase.com/docs/guides/database/postgres/row-level-security)
-- The database checks the verified Auth UID against current profile status and role on each request. Pending and suspended users lose foundation access even while their access token is valid. Auth session revocation is separate. Editable user metadata cannot grant access.
-- The two read-only `SECURITY DEFINER` functions use an empty search path and fully qualified names in `intellilearn_private`. Only `authenticated` has execution grants for policy evaluation. The schema is outside the Data API, with no schema access granted to application roles. The role lookup uses only the calling Auth UID and rejects anonymous identities. The allocation lookup additionally checks the Teacher role, owner, activation and session dates. The institutional read policies depend on eligible allocations through a nonrecursive path. [Supabase guidance on security-definer functions](https://supabase.com/docs/guides/database/postgres/row-level-security#use-security-definer-functions)
+- The database checks the verified Auth UID, confirmed email, live session, signed password authentication method, current profile status, and role. Pending, suspended, revoked, and OTP-only sessions have no foundation access. Editable user metadata cannot grant access.
+- The two read-only `SECURITY DEFINER` functions use an empty search path and fully qualified names in `intellilearn_private`. Only `authenticated` has execution grants for policy evaluation. The schema is outside the Data API, with no schema access granted to application roles. The role lookup is bound to the calling Auth UID and session, and rejects anonymous identities. The allocation lookup additionally checks the Teacher role, owner, activation and session dates. The institutional read policies depend on eligible allocations through a nonrecursive path. [Supabase guidance on security-definer functions](https://supabase.com/docs/guides/database/postgres/row-level-security#use-security-definer-functions)
 - Trusted local database operator access handles the reviewed migrations and isolated fixture provisioning. Administrator sessions cannot change account status, grant roles, or modify institutional data through the Data API.
 
-## Approved provisioning requirements for future implementation
+## Implemented account workflow permissions
 
-The first Administrator must be provisioned through a trusted administrative operation. Student registration requires account approval. Teacher and Placement Officer accounts require authorized administrative provisioning. Recruiter registration requires Administrator verification. Profiles start pending and a provisioned Auth identity has no automatic role. Local signup is disabled and the foundation installs no registration or administrative workflow. Audit, retention, hard deletion and Auth session revocation remain future work.
+- Public applicants can request Student or Recruiter onboarding. Confirming email and setting a password permits access to their own pending status and logout. An Administrator must verify enrollment or affiliation against the approved source before authorizing access.
+- An active Administrator may provision Teacher and Placement Officer accounts after checking authorized faculty or appointment records. The recipient verifies email and sets a password before the preauthorized role activates.
+- An active Administrator may approve verified Student and Recruiter applications and suspend eligible non-Administrator accounts. Each change checks the actor and live session and records an audit event in the same transaction.
+- A suspended user may access only the limited account status and sign out. The first Administrator requires trusted local Docker/PostgreSQL access and verified control of a dedicated mailbox. Reactivation, general role changes, further Administrator provisioning, and record deletion require separate approval.
 
 ## Future module permissions draft
 
