@@ -5,6 +5,83 @@ export type Json = string | number | boolean | null | {
 export type Database = {
     "public": {
         Tables: {
+            "academic_records": {
+                Row: {
+                    "assessment_id": string;
+                    "created_at": string;
+                    "enrollment_subject_id": string;
+                    "id": string;
+                    "observation": string;
+                    "obtained_marks": number | null;
+                    "recorded_by_assignment_id": string;
+                    "released_at": string | null;
+                    "revision": number;
+                    "updated_at": string;
+                    "voided_at": string | null;
+                };
+                ComputedFields: never;
+                Insert: {
+                    "assessment_id": string;
+                    "created_at"?: string;
+                    "enrollment_subject_id": string;
+                    "id"?: string;
+                    "observation": string;
+                    "obtained_marks"?: number | null;
+                    "recorded_by_assignment_id": string;
+                    "released_at"?: string | null;
+                    "revision"?: number;
+                    "updated_at"?: string;
+                    "voided_at"?: string | null;
+                };
+                Update: {
+                    "assessment_id"?: string;
+                    "created_at"?: string;
+                    "enrollment_subject_id"?: string;
+                    "id"?: string;
+                    "observation"?: string;
+                    "obtained_marks"?: number | null;
+                    "recorded_by_assignment_id"?: string;
+                    "released_at"?: string | null;
+                    "revision"?: number;
+                    "updated_at"?: string;
+                    "voided_at"?: string | null;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "academic_records_assessment_id_fkey";
+                        columns: [
+                            "assessment_id"
+                        ];
+                        isOneToOne: false;
+                        referencedRelation: "assessments";
+                        referencedColumns: [
+                            "id"
+                        ];
+                    },
+                    {
+                        foreignKeyName: "academic_records_enrollment_subject_id_fkey";
+                        columns: [
+                            "enrollment_subject_id"
+                        ];
+                        isOneToOne: false;
+                        referencedRelation: "enrollment_subjects";
+                        referencedColumns: [
+                            "id"
+                        ];
+                    },
+                    {
+                        foreignKeyName: "academic_records_recorded_by_assignment_id_fkey";
+                        columns: [
+                            "recorded_by_assignment_id"
+                        ];
+                        isOneToOne: false;
+                        referencedRelation: "teacher_assignments";
+                        referencedColumns: [
+                            "id"
+                        ];
+                    }
+                ];
+            };
             "academic_years": {
                 Row: {
                     "created_at": string;
@@ -35,6 +112,141 @@ export type Database = {
                     "updated_at"?: string;
                 };
                 Relationships: [
+                ];
+            };
+            "assessments": {
+                Row: {
+                    "assessed_on": string;
+                    "assessment_key": string;
+                    "assessment_type": string;
+                    "created_at": string;
+                    "division_id": string;
+                    "id": string;
+                    "maximum_marks": number;
+                    "revision": number;
+                    "subject_id": string;
+                    "title": string;
+                    "updated_at": string;
+                    "voided_at": string | null;
+                };
+                ComputedFields: never;
+                Insert: {
+                    "assessed_on": string;
+                    "assessment_key": string;
+                    "assessment_type": string;
+                    "created_at"?: string;
+                    "division_id": string;
+                    "id"?: string;
+                    "maximum_marks": number;
+                    "revision"?: number;
+                    "subject_id": string;
+                    "title": string;
+                    "updated_at"?: string;
+                    "voided_at"?: string | null;
+                };
+                Update: {
+                    "assessed_on"?: string;
+                    "assessment_key"?: string;
+                    "assessment_type"?: string;
+                    "created_at"?: string;
+                    "division_id"?: string;
+                    "id"?: string;
+                    "maximum_marks"?: number;
+                    "revision"?: number;
+                    "subject_id"?: string;
+                    "title"?: string;
+                    "updated_at"?: string;
+                    "voided_at"?: string | null;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "assessments_division_id_fkey";
+                        columns: [
+                            "division_id"
+                        ];
+                        isOneToOne: false;
+                        referencedRelation: "divisions";
+                        referencedColumns: [
+                            "id"
+                        ];
+                    },
+                    {
+                        foreignKeyName: "assessments_subject_id_fkey";
+                        columns: [
+                            "subject_id"
+                        ];
+                        isOneToOne: false;
+                        referencedRelation: "subjects";
+                        referencedColumns: [
+                            "id"
+                        ];
+                    }
+                ];
+            };
+            "attendance_records": {
+                Row: {
+                    "attended_on": string;
+                    "attended_sessions": number;
+                    "created_at": string;
+                    "enrollment_subject_id": string;
+                    "id": string;
+                    "recorded_by_assignment_id": string;
+                    "released_at": string | null;
+                    "revision": number;
+                    "total_sessions": number;
+                    "updated_at": string;
+                    "voided_at": string | null;
+                };
+                ComputedFields: never;
+                Insert: {
+                    "attended_on": string;
+                    "attended_sessions": number;
+                    "created_at"?: string;
+                    "enrollment_subject_id": string;
+                    "id"?: string;
+                    "recorded_by_assignment_id": string;
+                    "released_at"?: string | null;
+                    "revision"?: number;
+                    "total_sessions": number;
+                    "updated_at"?: string;
+                    "voided_at"?: string | null;
+                };
+                Update: {
+                    "attended_on"?: string;
+                    "attended_sessions"?: number;
+                    "created_at"?: string;
+                    "enrollment_subject_id"?: string;
+                    "id"?: string;
+                    "recorded_by_assignment_id"?: string;
+                    "released_at"?: string | null;
+                    "revision"?: number;
+                    "total_sessions"?: number;
+                    "updated_at"?: string;
+                    "voided_at"?: string | null;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "attendance_records_enrollment_subject_id_fkey";
+                        columns: [
+                            "enrollment_subject_id"
+                        ];
+                        isOneToOne: false;
+                        referencedRelation: "enrollment_subjects";
+                        referencedColumns: [
+                            "id"
+                        ];
+                    },
+                    {
+                        foreignKeyName: "attendance_records_recorded_by_assignment_id_fkey";
+                        columns: [
+                            "recorded_by_assignment_id"
+                        ];
+                        isOneToOne: false;
+                        referencedRelation: "teacher_assignments";
+                        referencedColumns: [
+                            "id"
+                        ];
+                    }
                 ];
             };
             "branches": {
@@ -128,6 +340,121 @@ export type Database = {
                     }
                 ];
             };
+            "enrollment_results": {
+                Row: {
+                    "cgpa": number | null;
+                    "cgpa_scale_max": number | null;
+                    "created_at": string;
+                    "enrollment_id": string;
+                    "id": string;
+                    "published_on": string;
+                    "released_at": string | null;
+                    "result_code": string | null;
+                    "revision": number;
+                    "sgpa": number | null;
+                    "sgpa_scale_max": number | null;
+                    "updated_at": string;
+                    "voided_at": string | null;
+                };
+                ComputedFields: never;
+                Insert: {
+                    "cgpa"?: number | null;
+                    "cgpa_scale_max"?: number | null;
+                    "created_at"?: string;
+                    "enrollment_id": string;
+                    "id"?: string;
+                    "published_on": string;
+                    "released_at"?: string | null;
+                    "result_code"?: string | null;
+                    "revision"?: number;
+                    "sgpa"?: number | null;
+                    "sgpa_scale_max"?: number | null;
+                    "updated_at"?: string;
+                    "voided_at"?: string | null;
+                };
+                Update: {
+                    "cgpa"?: number | null;
+                    "cgpa_scale_max"?: number | null;
+                    "created_at"?: string;
+                    "enrollment_id"?: string;
+                    "id"?: string;
+                    "published_on"?: string;
+                    "released_at"?: string | null;
+                    "result_code"?: string | null;
+                    "revision"?: number;
+                    "sgpa"?: number | null;
+                    "sgpa_scale_max"?: number | null;
+                    "updated_at"?: string;
+                    "voided_at"?: string | null;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "enrollment_results_enrollment_id_fkey";
+                        columns: [
+                            "enrollment_id"
+                        ];
+                        isOneToOne: false;
+                        referencedRelation: "student_enrollments";
+                        referencedColumns: [
+                            "id"
+                        ];
+                    }
+                ];
+            };
+            "enrollment_subjects": {
+                Row: {
+                    "created_at": string;
+                    "enrollment_id": string;
+                    "id": string;
+                    "revision": number;
+                    "subject_id": string;
+                    "updated_at": string;
+                    "voided_at": string | null;
+                };
+                ComputedFields: never;
+                Insert: {
+                    "created_at"?: string;
+                    "enrollment_id": string;
+                    "id"?: string;
+                    "revision"?: number;
+                    "subject_id": string;
+                    "updated_at"?: string;
+                    "voided_at"?: string | null;
+                };
+                Update: {
+                    "created_at"?: string;
+                    "enrollment_id"?: string;
+                    "id"?: string;
+                    "revision"?: number;
+                    "subject_id"?: string;
+                    "updated_at"?: string;
+                    "voided_at"?: string | null;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "enrollment_subjects_enrollment_id_fkey";
+                        columns: [
+                            "enrollment_id"
+                        ];
+                        isOneToOne: false;
+                        referencedRelation: "student_enrollments";
+                        referencedColumns: [
+                            "id"
+                        ];
+                    },
+                    {
+                        foreignKeyName: "enrollment_subjects_subject_id_fkey";
+                        columns: [
+                            "subject_id"
+                        ];
+                        isOneToOne: false;
+                        referencedRelation: "subjects";
+                        referencedColumns: [
+                            "id"
+                        ];
+                    }
+                ];
+            };
             "profiles": {
                 Row: {
                     "account_status": string;
@@ -198,6 +525,137 @@ export type Database = {
                     "year_level"?: never;
                 };
                 Relationships: [
+                ];
+            };
+            "student_enrollments": {
+                Row: {
+                    "created_at": string;
+                    "division_id": string;
+                    "end_reason": string | null;
+                    "ends_before": string;
+                    "id": string;
+                    "revision": number;
+                    "roll_number": string | null;
+                    "starts_on": string;
+                    "student_id": string;
+                    "updated_at": string;
+                    "voided_at": string | null;
+                };
+                ComputedFields: never;
+                Insert: {
+                    "created_at"?: string;
+                    "division_id": string;
+                    "end_reason"?: string | null;
+                    "ends_before": string;
+                    "id"?: string;
+                    "revision"?: number;
+                    "roll_number"?: string | null;
+                    "starts_on": string;
+                    "student_id": string;
+                    "updated_at"?: string;
+                    "voided_at"?: string | null;
+                };
+                Update: {
+                    "created_at"?: string;
+                    "division_id"?: string;
+                    "end_reason"?: string | null;
+                    "ends_before"?: string;
+                    "id"?: string;
+                    "revision"?: number;
+                    "roll_number"?: string | null;
+                    "starts_on"?: string;
+                    "student_id"?: string;
+                    "updated_at"?: string;
+                    "voided_at"?: string | null;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "student_enrollments_division_id_fkey";
+                        columns: [
+                            "division_id"
+                        ];
+                        isOneToOne: false;
+                        referencedRelation: "divisions";
+                        referencedColumns: [
+                            "id"
+                        ];
+                    },
+                    {
+                        foreignKeyName: "student_enrollments_student_id_fkey";
+                        columns: [
+                            "student_id"
+                        ];
+                        isOneToOne: false;
+                        referencedRelation: "student_profiles";
+                        referencedColumns: [
+                            "id"
+                        ];
+                    }
+                ];
+            };
+            "student_profiles": {
+                Row: {
+                    "career_goals": string | null;
+                    "created_at": string;
+                    "enrollment_number": string;
+                    "id": string;
+                    "interests": (string)[];
+                    "revision": number;
+                    "skills": (string)[];
+                    "student_role": string | null;
+                    "updated_at": string;
+                    "user_id": string;
+                };
+                ComputedFields: never;
+                Insert: {
+                    "career_goals"?: string | null;
+                    "created_at"?: string;
+                    "enrollment_number": string;
+                    "id"?: string;
+                    "interests"?: (string)[];
+                    "revision"?: number;
+                    "skills"?: (string)[];
+                    "student_role"?: never;
+                    "updated_at"?: string;
+                    "user_id": string;
+                };
+                Update: {
+                    "career_goals"?: string | null;
+                    "created_at"?: string;
+                    "enrollment_number"?: string;
+                    "id"?: string;
+                    "interests"?: (string)[];
+                    "revision"?: number;
+                    "skills"?: (string)[];
+                    "student_role"?: never;
+                    "updated_at"?: string;
+                    "user_id"?: string;
+                };
+                Relationships: [
+                    {
+                        foreignKeyName: "student_profiles_user_id_fkey";
+                        columns: [
+                            "user_id"
+                        ];
+                        isOneToOne: true;
+                        referencedRelation: "profiles";
+                        referencedColumns: [
+                            "id"
+                        ];
+                    },
+                    {
+                        foreignKeyName: "student_profiles_user_id_student_role_fkey";
+                        columns: [
+                            "user_id",
+                            "student_role"
+                        ];
+                        isOneToOne: false;
+                        referencedRelation: "user_roles";
+                        referencedColumns: [
+                            "user_id",
+                            "role_code"
+                        ];
+                    }
                 ];
             };
             "subjects": {
@@ -405,6 +863,28 @@ export type Database = {
             [_ in never]: never;
         };
         Functions: {
+            "academics_change": {
+                Args: {
+                    "p_action": string;
+                    "p_actor": string;
+                    "p_input": Json;
+                    "p_request": string;
+                    "p_session": string;
+                    "p_target": string;
+                };
+                Returns: string;
+            };
+            "academics_read": {
+                Args: {
+                    "p_actor": string;
+                    "p_offset": number;
+                    "p_query": string;
+                    "p_resource": string;
+                    "p_scope": string;
+                    "p_session": string;
+                };
+                Returns: Json;
+            };
             "auth_account_context": {
                 Args: {
                     "p_session": string;

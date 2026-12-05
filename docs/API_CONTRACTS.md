@@ -50,7 +50,47 @@ Session status values are `upcoming`, `current` and `ended`. Subject status valu
 
 Successful mutations return `{ data: { id, requestId } }` with HTTP 201 on creation and 200 on updates. An exact retry uses the same action, request ID, actor and normalized payload and returns the original acknowledgement. Reuse of the same action and request ID for a different actor or payload returns 409. Errors follow `{ error: { code, message } }`. Use 400 for invalid input, 401 for absent or invalid authentication, 403 for a disallowed role, account state or origin, 404 for a missing authorized target, 409 for duplicates, stale versions or ineligible changes, and 503 for a dependency failure.
 
+## FR-02 API contracts
+
+Node.js Route Handlers serve `GET /api/academics/{role}/{resource}` and `POST /api/academics/{role}/{action}`. Role segments are `student`, `teacher` and `administrator`. Each operation checks the FR-01 verified password session, current account state and role. Responses are private and no-store. Lists return `{ data: { items, nextOffset } }` with at most 25 items. An optional `offset` pages results. An optional literal `q` searches Student selectors and verified divisions. A scoped resource requires a UUID `scope` query parameter.
+
+| Role | GET resources | Scope and visible data |
+| --- | --- | --- |
+| Student | `profile`, `enrollments` | The signed-in Student. Account name and email, own self-reported information, verified enrollment number, and dated placements with derived hierarchy. |
+| Student | `registrations`, `marks`, `attendance`, `attendance-totals`, `results` | An owned valid enrollment. Subject and assessment labels, released records, observed attendance totals, and officially issued results. An assessment without a released entry displays its definition and the unavailable observation state. |
+| Teacher | `allocations` | The signed-in Teacher's active allocations in current sessions. |
+| Teacher | `roster`, `assessments`, `marks`, `attendance` | An eligible owned assignment ID. A minimal registered roster and exactly scoped official records and assessment options. |
+| Administrator | `student-options`, `students`, `divisions` | Eligible Student accounts for profile creation, verified student profiles, or institutional division options. |
+| Administrator | `enrollments` | A Student academic profile ID. Include scheduled, current, ended and voided placements. |
+| Administrator | `subjects`, `assessments` | A division ID. Return matching unarchived subjects or verified assessment definitions. |
+| Administrator | `registrations`, `marks`, `attendance`, `results` | An enrollment ID. Include valid, draft and voided records where applicable. |
+
+| Role | POST actions | Target and inputs |
+| --- | --- | --- |
+| Student | `display_name`, `profile_edit` | The active caller. Send `fullName`, or self-reported `skills`, `interests`, `careerGoals` and `expectedRevision`. |
+| Administrator | `student_create`, `student_correct` | Existing account or student profile UUID as `target`, and `enrollmentNumber`. |
+| Administrator | `enrollment_create`, `enrollment_correct` | Student profile or placement UUID. Fields are `startsOn`, `endsBefore`, optional `rollNumber`, and `divisionId` for creation. |
+| Administrator | `enrollment_close`, `enrollment_void` | Placement UUID. Close uses `endsBefore` and `endReason`, with an optional successor containing `divisionId`, `endsBefore`, and `rollNumber`. Void accepts an optional replacement with these fields plus `studentId` and `startsOn`. |
+| Administrator | `registration_create`, `registration_void` | Enrollment with `subjectId` for creation, or a registration UUID to void. |
+| Administrator | `assessment_create`, `assessment_correct`, `assessment_void` | Create with `divisionId` and `subjectId`. Create and correct accept `assessmentKey`, `assessmentType`, `title`, `assessedOn` and `maximumMarks`. Correct and void take the assessment UUID. |
+| Teacher | `mark_enter`, `mark_correct` | Send `assignmentId`, registration or mark UUID as `target`, `observation`, and optional `obtainedMarks`. Entry also requires `assessmentId`. Observation is `scored`, `absent`, or `unavailable`. |
+| Teacher | `attendance_enter`, `attendance_correct` | Send `assignmentId`, registration or attendance UUID, `attendedSessions` and `totalSessions`. Entry also requires `attendedOn`. |
+| Administrator | `mark_correct`, `attendance_correct`, `result_create`, `result_correct` | Corrections use a record UUID and new values. Results use `publishedOn`, optional `resultCode`, and any verified `cgpa`/`cgpaScaleMax` and `sgpa`/`sgpaScaleMax` pair. Creation targets an enrollment. |
+| Administrator | `mark_release`, `attendance_release`, `result_release`, `mark_void`, `attendance_void`, `result_void` | Record UUID and revision. Release verifies a draft. Void retains the row and excludes it from Student summaries. |
+
+Send `target` for operations tied to an existing row, `requestId`, `verified: true` and a short `sourceReference` for official writes, `expectedRevision` for edits and transitions, and `reason` for correction, closure and voiding. Supply decimal values as strings, integer counts as numbers, and dates in `YYYY-MM-DD`. Student-provided details use their dedicated fields. A recorded zero for marks requires the scored status. Marks are absent from the payload for other observation statuses or represented by null. Official writes return `{ data: { id, requestId } }` with HTTP 201 on creation and 200 otherwise.
+
+All POST operations require the configured origin and strict JSON no larger than 4 KiB. Unknown fields are rejected. Exact authorized retries return the original acknowledgement. Use 400 for invalid input, 401 for invalid sign-in, 403 for role, scope or origin denial, 404 for a missing authorized resource or operation, 409 for a duplicate, stale revision or conflicting state, and 503 for dependency failures. Errors return `{ error: { code, message } }`.
+
+### FR-02 account views
+
+| Account route | Workflow |
+| --- | --- |
+| `/account/student/academics` | Update authorized personal fields, review current or historical placement, and browse registered subjects, released marks, attendance totals and records, and issued results. |
+| `/account/administrator/students` | Verify student profiles and identifiers, manage enrollment and subjects, configure assessments, review and release marks and attendance, record official results, and correct or void eligible records. |
+| `/account/teacher/academics` | Select a current allocation and registered student, enter marks or daily attendance for review, and correct eligible earlier entries. |
+
 ## Proposed later contracts
 
-Candidate routes (not final): GET /api/me; GET /api/branches; GET /api/subjects; GET /api/students/me; GET /api/students/me/academic-records; POST /api/academic-records (authorized writers only); POST /api/attendance-records; POST /api/predictions; GET /api/predictions; GET /api/weak-areas; GET /api/dashboard; POST /api/roadmaps; GET /api/learning-recommendations; POST /api/tutor/messages; POST /api/skill-gaps; GET /api/career-recommendations; GET /api/project-recommendations; GET /api/hackathons; GET /api/internships; GET /api/placements; GET /api/companies; GET /api/growth; GET /api/journey.
+Candidate routes (not final): POST /api/predictions; GET /api/predictions; GET /api/weak-areas; GET /api/dashboard; POST /api/roadmaps; GET /api/learning-recommendations; POST /api/tutor/messages; POST /api/skill-gaps; GET /api/career-recommendations; GET /api/project-recommendations; GET /api/hackathons; GET /api/internships; GET /api/placements; GET /api/companies; GET /api/growth; GET /api/journey.
 Private ML service proposed POST /predict with validated feature vector/model version; response predicted score, target, model version; no personal identifiers needed. Exact payloads, auth, resource IDs, filters and write policies must be specified at each milestone. No prediction if missing model or insufficient inputs.

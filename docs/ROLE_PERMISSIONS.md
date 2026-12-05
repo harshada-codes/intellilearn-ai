@@ -40,6 +40,23 @@ Institutional reads use the request-scoped Supabase client and restrictive RLS. 
 
 The existing policy defines current by academic session dates plus assignment activation. If one session spans both semesters, the Administrator uses the verified timetable to keep later-semester assignments inactive until teaching starts. The report leaves term-level access dates unspecified. Suspension immediately removes Teacher access on the next request with the same session and preserves their assignment history.
 
+## FR-02 permissions
+
+The report provides for Student self-access, authorized Teacher access and Administrator oversight. The developer approved the following implementation, including explicit Administrator release before Student access to official marks, attendance and issued results. [Report access control](reference/IntelliLearn_Report.pdf#page=92) · [Approved workflow](DECISION_LOG.md#fr-02-approval-and-implementation)
+
+| Caller | FR-02 reads | FR-02 writes |
+| --- | --- | --- |
+| Active Student | Own identity, student-provided fields, official placement and subject history, and own released marks, attendance and official results. | Existing display name and approved self-reported skills, interests and career goals. |
+| Active Teacher with eligible assignment | Exactly scoped current roster, assessments, marks and attendance, including draft entries. | Enter authorized marks and attendance. Correct their own eligible entries while the assignment and enrollment remain current. |
+| Active Administrator | Official identity, placements and academic records including drafts and voided rows. | Maintain verified profiles, enrollments, registrations, assessment definitions and issued results. Correct, release or void eligible official records. |
+| Teacher without an eligible assignment, Placement Officer, Recruiter, signed-out, pending, suspended, unassigned, revoked or OTP-only caller | No protected FR-02 data. | No FR-02 operations. |
+
+The Teacher scope binds the actor, current active assignment, division, subject, session and an eligible current registration. The Student owns the academic record through the enrollment and subject registration. The original Teacher remains identified by the immutable assignment reference. The roster discloses only the name, registration ID and assigned roll number. The academic module's Administrator views omit self-reported skills, interests and career goals. A suspended student's academic history remains available to authorized staff while account access is revoked immediately.
+
+All seven tables enable RLS and explicit SELECT-column grants. Students can read only their own eligible rows, with released status required on official observations and results. Teachers have only allocation-scoped direct access. Foundation profile and catalog table policies stay in place. Private checks validate exact ownership and assignment scope. Source references and correction history stay in the private audit table. The server-only read RPC returns whitelisted roster names, joined hierarchy labels, and fields restricted to the caller. It rechecks the live session and authorized role and scope in the database.
+
+Node handlers check identity, role, expected application origin for writes, and input. Base-table mutation privileges are revoked on the seven tables. The service-only invoker wrappers call narrowly granted private functions with empty search paths. The write transaction rechecks actor state and assignment scope under locks. The verified actor, session and teacher assignment provenance are derived from server and database state. Users have no direct execution grants on the academic RPCs. [Supabase Data API grants and RLS](https://supabase.com/docs/guides/api/securing-your-api) · [Verification](TESTING_STRATEGY.md#fr-02-verification)
+
 ## Future module permissions draft
 
-Students would read their own records and private AI history. Teachers would read approved records for allocated divisions and subjects, with marks and attendance mutations subject to separate approval. Placement officers would access approved placement information. Recruiters would access their own company and approved opportunities. Administrative roles would manage accounts and hierarchy through approved server operations. Access to private AI history and student information requires a separate policy. Marks ownership and recruitment disclosure are still open.
+Private AI history, placement records, company and opportunity records, recruitment disclosures and academic dataset access require separate permissions.

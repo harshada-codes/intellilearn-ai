@@ -14,7 +14,8 @@
 - [x] Implement and verify the local database foundation for FR-01 and institutional hierarchy
 - [x] Implement FR-01 authentication and account management
 - [x] Implement and verify institutional hierarchy management
-- [ ] Implement FR-02 through FR-17
+- [x] Implement FR-02 Student Academic Profile
+- [ ] Implement FR-03 through FR-17
 - [ ] Deploy and complete evaluation/documentation
 
 ## Application foundation verified on 2026-12-05
@@ -80,3 +81,19 @@ To repeat the isolated checks with Docker Desktop and the pinned CLI available, 
 - The database foundation regression passed **32/32**, the Auth provider probe passed **1/1**, and the Auth end-to-end regression passed **13/13**. Type generation from the isolated schema completed. ESLint, TypeScript checking, the Next.js production build, and credential scans of sources, browser responses and production client assets passed. Local Supabase advisors reported no warning- or error-level issues on the isolated migrated stack or the working stack.
 - The approved migration `20261205172520` was applied to the verified loopback database after a dry run. A before-and-after record comparison confirmed the genuine active Administrator, associated account rows and prior audit rows were preserved. The working database contained zero institutional records at migration time. All synthetic verification records were created inside disposable projects and their Docker containers and volumes were checked after cleanup.
 - Semester-specific calendar windows, historical Teacher access, early withdrawal, historical backfill and same-code syllabus revisions remain deferred. Use verified data when populating the operational hierarchy. [Manual walkthrough](../README.md#manage-the-institutional-hierarchy)
+
+## FR-02 Phase A review on 2026-12-05
+
+- Reviewed the Phase I report text and ER figure, planning documents, four existing migrations, FR-01 authorization, institutional management and the existing verification suites. The proposal covers verified Student identity, enrollment and subject history, official marks, attendance and issued results, and optional Student-provided fields. [Database proposal](DATABASE_SCHEMA.md#fr-02-student-academic-profile)
+- Documented the proposed access rules, correction and audit lifecycle, API and account views, and verification plan. This was the design checkpoint before developer approval. [Decision log](DECISION_LOG.md#fr-02-phase-a-proposal-on-2026-12-05)
+- Phase A produced design documentation. No application or database code was changed, the working development database was untouched, and runtime verification awaits implementation in isolated local projects.
+
+## FR-02 implementation and verification on 2026-12-06
+
+- Implemented the seven academic tables, approved Student profile fields, dated enrollment and subject history, verified assessment definitions, subject-wise marks and attendance, and officially issued CGPA and SGPA. The Teacher and Administrator account views support entry, review, release, corrections and audited voids. Student views show their released academic observations. [Schema and workflow](DATABASE_SCHEMA.md#fr-02-student-academic-profile) ? [Approval decisions](DECISION_LOG.md#fr-02-approval-and-implementation)
+- The FR-02 application and browser suite passed **8/8** on the final migration. It covered ownership, direct API and RPC restrictions, draft privacy, zero, absent and unavailable marks, zero expected attendance sessions, grade-scale validation, mobile Teacher entry and Administrator publication, concurrent revisions and retries, audit rollback, transfer rollback and history, historical correction, preserved recorder identity, voided record exclusion and same-token suspension.
+- Replayed the migrations on clean disposable stacks and regenerated TypeScript database types. Both the existing institutional upgrade test and the FR-02 upgrade test passed. The FR-02 test applied the migration over the preceding four migrations and compared account, hierarchy and audit records. Local security advisors reported no warning- or error-level findings on the migrated academic stack.
+- Database foundation passed **32/32**, the Auth provider probe passed **1/1**, and the FR-01 end-to-end regression passed **13/13**, including expiry and browser refresh of a genuine isolated session. The institutional hierarchy regression passed **8/8**, including its mobile Chromium workflow.
+- ESLint, TypeScript checking and the production build passed. The source and production asset credential scan passed, and browser verification scanned academic HTML and loaded client scripts against the isolated server key. Each disposable runner verified that its Docker containers and database volumes were removed.
+- Applied only migration `20261205182400` to the working loopback database after a dry run. The before-and-after comparison preserved prior account, institutional and audit records and one confirmed active Administrator. All seven academic tables were empty after migration. Working-stack security advisors reported no warning- or error-level issues.
+- Distinct verified sitting identifiers preserve separate reassessment attempts. Institutional retake combination rules, historical backfill and correction of used assessment definitions remain deferred. Derived percentages are display values. [Manual verification](../README.md#fr-02-student-academic-profile) ? [Remaining analytical inputs](DATABASE_SCHEMA.md#machine-learning-readiness)

@@ -91,3 +91,30 @@ Use genuine records for this walkthrough on the working database. Use the isolat
 .\tests\authentication\run.ps1 -Institution
 .\tests\authentication\run.ps1 -Upgrade
 ~~~
+
+## FR-02 Student Academic Profile
+
+Sign in with an authorized account and use the links from its account page. The academic migration is additive. Review it with the pinned CLI's local dry run before applying it to an existing working stack. The development stack supports verified institutional records. Create synthetic identities and observations only in disposable test projects.
+
+1. As Administrator, open **Manage student academics**. Choose an approved Student account and record the institutional enrollment number from the authorized source. Select a verified division and placement dates. The first date is inclusive and the end date is exclusive. Register the Student's verified subjects individually.
+2. In **Assessments**, choose the division and subject. Enter the institution's verified assessment or sitting identifier, type, date and maximum marks. Use a separate verified identifier for a reassessment.
+3. As the allocated Teacher, open **Manage academic records**. Select the allocation and registered Student. Record a mark or an explicit absent or unavailable observation. Record attended and expected sessions from the verified daily record. Entries await Administrator review.
+4. As Administrator, open the placement's academic records. Verify and release an eligible entry. Use **Official results** for a verified CGPA or SGPA with its original scale and any issued status. Verify and release the result. Corrections require a reason and renewed release when a value was already published.
+5. As the Student, open **Academic profile**. Verify the official placement, current semester, registered subjects and released records. Review previous placements in the same view. Use the self-reported section to manage personal skills, interests and career goals.
+
+The additive FR-02 migration has been applied to the working local database. For another local checkout, use the pinned CLI's local target. The dry run displays pending migrations and the apply step preserves existing records.
+
+~~~powershell
+$env:DO_NOT_TRACK = '1'
+npx.cmd --no-install supabase db push --dry-run --skip-vault
+npx.cmd --no-install supabase db push --skip-vault
+~~~
+
+Run the isolated academic and upgrade verification suites from the repository root with trusted Docker Engine access.
+
+~~~powershell
+.\tests\authentication\run.ps1 -Academics
+.\tests\authentication\run.ps1 -AcademicUpgrade
+~~~
+
+[Schema and lifecycle](docs/DATABASE_SCHEMA.md#fr-02-student-academic-profile) · [Permissions](docs/ROLE_PERMISSIONS.md#fr-02-permissions) · [APIs and views](docs/API_CONTRACTS.md#fr-02-api-contracts) · [Approval decisions](docs/DECISION_LOG.md#fr-02-approval-and-implementation) · [Verification](docs/TESTING_STRATEGY.md#fr-02-verification)

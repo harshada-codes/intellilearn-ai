@@ -171,33 +171,35 @@ export async function institutionalList(client: Client, identity: Identity, list
   }
   if (list === "divisions") {
     let request = client.from("divisions").select(
-      "id,label,source_reference,updated_at,session:academic_years(id,name,starts_on,ends_on),branch:branches(id,code,name),semester:semesters(id,number,year_level),usage:teacher_assignments(count)",
+      "id,label,source_reference,updated_at,session:academic_years(id,name,starts_on,ends_on),branch:branches(id,code,name),semester:semesters(id,number,year_level),usage:teacher_assignments(count),enrollments:student_enrollments(id),assessments(id)",
     ).match(match(query));
     if (q) request = request.filter("label", "imatch", search(q));
-    const data = rows(await request.order("label").order("id").range(offset, offset + pageSize));
+    const data = rows(await request.limit(1, { referencedTable: "enrollments" })
+      .limit(1, { referencedTable: "assessments" }).order("label").order("id").range(offset, offset + pageSize));
     return page(data.map((row): Division => {
       if (!row.session || !row.branch || !row.semester) throw unavailable();
       const context = session(row.session, currentDate);
       return {
         id: row.id, label: row.label, session: context, branch: row.branch, semester: semester(row.semester),
-        updatedAt: row.updated_at, sourceReference: row.source_reference, canCorrect: context.status !== "ended" && (row.usage[0]?.count ?? 0) === 0,
+        updatedAt: row.updated_at, sourceReference: row.source_reference, canCorrect: context.status !== "ended" && !row.usage[0]?.count && !row.enrollments.length && !row.assessments.length,
       };
     }), offset);
   }
   if (list === "subjects") {
     let request = client.from("subjects").select(
-      "id,code,name,archived_at,source_reference,updated_at,branch:branches(id,code,name),semester:semesters(id,number,year_level),usage:teacher_assignments(count)",
+      "id,code,name,archived_at,source_reference,updated_at,branch:branches(id,code,name),semester:semesters(id,number,year_level),usage:teacher_assignments(count),registrations:enrollment_subjects(id),assessments(id)",
     ).match(match(query));
     if (q) request = request.filter("code", "imatch", search(q));
     if (status === "available") request = request.is("archived_at", null);
     if (status === "archived") request = request.not("archived_at", "is", null);
-    const data = rows(await request.order("code").order("id").range(offset, offset + pageSize));
+    const data = rows(await request.limit(1, { referencedTable: "registrations" })
+      .limit(1, { referencedTable: "assessments" }).order("code").order("id").range(offset, offset + pageSize));
     return page(data.map((row): Subject => {
       if (!row.branch || !row.semester) throw unavailable();
       return {
         id: row.id, code: row.code, name: row.name, branch: row.branch, semester: semester(row.semester),
         updatedAt: row.updated_at, sourceReference: row.source_reference, archivedAt: row.archived_at,
-        canCorrect: !row.archived_at && (row.usage[0]?.count ?? 0) === 0,
+        canCorrect: !row.archived_at && !row.usage[0]?.count && !row.registrations.length && !row.assessments.length,
       };
     }), offset);
   }

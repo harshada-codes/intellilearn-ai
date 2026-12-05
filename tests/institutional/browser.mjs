@@ -39,8 +39,7 @@ function devTools(socket) {
   });
 }
 
-export async function testBrowser(t, { admin, teacher, date }) {
-  await t.test("Headless Chrome at mobile width exercises filtering, validation, confirmations and Teacher access", async () => {
+export async function withBrowser(run) {
     const binary = process.env.INTELLILEARN_TEST_CHROME ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
     assert.ok(existsSync(binary), "Set INTELLILEARN_TEST_CHROME to the installed Chromium browser.");
     const profile = join(process.env.INTELLILEARN_TEST_WORKDIR, "browser");
@@ -94,6 +93,18 @@ export async function testBrowser(t, { admin, teacher, date }) {
       }
       await command("Page.enable");
       await command("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+      await run({ command, evaluate, waitText, waitFor, click, setValue, useSession });
+    } finally {
+      socket?.close();
+      if (browser.pid && browser.exitCode === null) {
+        spawnSync("taskkill", ["/PID", String(browser.pid), "/T", "/F"], { windowsHide: true });
+      }
+    }
+}
+
+export async function testBrowser(t, { admin, teacher, date }) {
+  await t.test("Headless Chrome at mobile width exercises filtering, validation, confirmations and Teacher access", () =>
+    withBrowser(async ({ command, evaluate, waitText, click, setValue, useSession }) => {
       await useSession(admin);
       await command("Page.navigate", { url: origin + "/account/administrator/institution" });
       await waitText("h1", "Institutional management");
@@ -138,11 +149,5 @@ export async function testBrowser(t, { admin, teacher, date }) {
       assert.ok(!html.includes(secret));
       const assets = await evaluate("[...document.scripts].map(script => script.src).filter(url => url.startsWith(location.origin + '/_next/'))");
       for (const asset of assets) assert.ok(!(await (await fetch(asset)).text()).includes(secret));
-    } finally {
-      socket?.close();
-      if (browser.pid && browser.exitCode === null) {
-        spawnSync("taskkill", ["/PID", String(browser.pid), "/T", "/F"], { windowsHide: true });
-      }
-    }
-  });
+    }));
 }

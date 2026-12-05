@@ -14,6 +14,7 @@ export default async function Allocations({ searchParams }: { searchParams: Prom
     <>
       <Link href="/account/teacher" prefetch={false} className="text-sm font-semibold text-indigo-800 hover:underline">Teacher account</Link>
       <h1 className="text-3xl font-semibold tracking-tight">My allocations</h1>
+      <Link href="/account/teacher/academics" prefetch={false} className="text-sm font-semibold text-indigo-800 hover:underline">Manage academic records</Link>
       {items.length === 0 && <p className="rounded-xl border border-slate-200 bg-white p-5 text-slate-700">You have no current allocations on this page.</p>}
       <ul className="grid gap-3 sm:grid-cols-2">
         {items.map(({ id, subject, branch, session, semester, division }) => (
