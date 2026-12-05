@@ -11,7 +11,8 @@
 - [ ] Confirm private GitHub repository setup
 - [x] Scaffold and verify the Next.js application foundation
 - [x] Initialize and test local Supabase
-- [ ] Implement FR-01 through FR-17 and hierarchy (all pending)
+- [x] Implement and verify the local database foundation for FR-01 and institutional hierarchy
+- [ ] Implement remaining FR-01 workflows and FR-02 through FR-17
 - [ ] Deploy and complete evaluation/documentation
 
 ## Application foundation verified on 2026-12-05
@@ -37,3 +38,20 @@ The root application serves a public landing page at `/`. The Phase I report def
 - REST, Auth, Storage, Studio and Mailpit returned HTTP 200. Auth settings confirmed that signup is disabled. Realtime accepted a local WebSocket connection. GraphQL reported that `pg_graphql` is disabled, which the PostgreSQL extension check confirmed.
 - CLI status provided the API URL and publishable key for `.env.local`. Git ignores that file and Supabase temporary state. No tracked environment secret files were found.
 - The project bridge setting left Docker Desktop ports reachable through the active Wi-Fi interface. The developer approved Docker Desktop's localhost publishing default. The stack restarted from its saved volumes. Windows listeners were verified on `127.0.0.1` and `::1`, and connections through the Wi-Fi and WSL interfaces failed as expected.
+
+## Database foundation verified on 2026-12-05
+
+- Reviewed the Phase I report's requirements, ER diagram, institutional hierarchy and access-control sections. The developer approved the nine tables, configuration and permissions. The [decision log](DECISION_LOG.md) records the approved requirements and deferred workflows.
+- Applied migrations `20261205144723` and `20261205144729` with Supabase CLI 3.5.0. Both versions are recorded on the normal development database at `127.0.0.1:54322`. The catalog check verified exactly nine public tables, nine UUID primary keys, 11 foreign keys and their deletion rules, enabled RLS, restricted grants, five roles, six branches and eight semesters. All six operational tables and `auth.users` were empty on the development stack.
+- The [isolated verification suite](../tests/database-foundation/run.ps1) passed **32 of 32** checks. It covered duplicate records, invalid statuses, semester numbers, division labels and date ranges, missing references, cross-table mismatches and restricted deletion. A separate fresh, loopback-only Supabase stack replayed both migrations and passed the catalog and configuration check without a database reset.
+- The suite signed in ten synthetic users with actual local Supabase Auth sessions. It verified self-access, allocation-scoped teacher access, Administrator read access, write denials, metadata escalation prevention, and denial for signed-out, unassigned, pending and suspended users. An already-issued teacher token lost access after allocation deactivation and when the user's profile changed to pending or suspended. Historical, future and inactive allocations did not grant access. The suite removed its fixtures and verified zero Auth users and operational rows afterward.
+- During iteration, out-of-range semesters rejected writes through the generated column's `NOT NULL` before the explicit range check. The revised mapping lets the range check report the error. The first session-mismatch test hit a duplicate allocation before reaching its foreign key. The final run used a distinct teacher and verified the intended session foreign-key rejection.
+- `supabase db advisors --level warn --fail-on error` reported no issues on the development database. The CLI generated [TypeScript database types](../src/lib/supabase/database.types.ts) from its local `public` schema. Both Supabase client factories now use those types.
+- `npm.cmd run lint`, `npm.cmd run typecheck` and `npm.cmd run build` passed. Next.js 16.5.0 prerendered the landing page. A production `next start` smoke check returned HTTP 200 for `/` and its linked CSS and verified the page title, heading, description and a compiled Tailwind utility.
+
+To repeat the isolated checks with Docker Desktop and the pinned CLI available, run the following from the repository root. The second command uses another fresh project and exercises migration replay without creating fixtures.
+
+```powershell
+.\tests\database-foundation\run.ps1
+.\tests\database-foundation\run.ps1 -CatalogOnly -ApiPort 55521
+```

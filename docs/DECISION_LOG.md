@@ -1,8 +1,8 @@
 # Decision log
 Confirmed by developer: sole developer; fresh rebuild; final Phase I report only for requirements; exclude Dyad implementation; Windows/VS Code/Codex; Docker installed and tested; Ubuntu removed; accounts confirmed.
 Report-mandated stack and scope: see PROJECT_REQUIREMENTS and SYSTEM_ARCHITECTURE.
-Proposed (not individually approved): FastAPI, monorepo, local Supabase migrations, separate deployment environments, one active role, 45-table logical schema, API/permission drafts, solo feature branches.
-Open before foundation: account registration/approval/admin bootstrap, exact profile fields, who verifies marks, subject/syllabus source, academic assessment model, role permissions, schema constraints, API payloads.
+Proposed (not individually approved): FastAPI, monorepo, separate deployment environments, 45-table logical schema, future API/permission drafts, solo feature branches.
+Open before upcoming milestones: account approval and bootstrap workflows, who verifies marks, subject/syllabus source, academic assessment model and API payloads.
 Open before intelligence: authorized dataset, prediction target, leakage-safe evaluation, model algorithm, thresholds, Gemini model/limits/privacy/retention, ML deployment.
 Open before career/learning: verified resources, skills and role datasets, opportunity sources, recruiter workflows, growth indicators, memory retention, hosting and acceptance criteria.
 Record each approval with date and rationale. Report ambiguity: ER diagram embeds role/attendance/semester differently from accompanying text; proposed separation needs review.
@@ -20,3 +20,16 @@ Record each approval with date and rationale. Report ambiguity: ER diagram embed
 - The browser and request-scoped server clients use the publishable key. Before adding authenticated routes, approve the registration, account approval, admin bootstrap and role rules. Decide which routes refresh sessions in the Next.js Proxy and preserve the SSR SDK’s cache headers.
 - Application database structure, table grants, RLS policies and any local seed data still require developer approval.
 - Docker Desktop 4.101.0 published Supabase ports on all interfaces even when the project bridge requested loopback. The developer approved setting Docker Desktop's port binding preference to `default-local-port-binding` and restarting Docker. This preference applies to new containers with an implicit host binding. The restarted project was verified on IPv4 and IPv6 loopback.
+
+## Database foundation review on 2026-12-05
+
+- **Confirmed scope.** The current brief authorizes review of the nine foundation tables and requires developer approval before migrations. Local Supabase and versioned migrations are the implementation targets. The reference configuration is limited to the specified role, branch, semester, year-level and division values.
+- **Proposed for approval.** Adopt the table relationships, immutable reference codes, one current role per profile, account status domain, deletion behaviour and configuration in [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md). Adopt the foundation access matrix, including the Administrator read scope, Student and Teacher self-name edits, and the current-session cutoff for teacher allocations, in [ROLE_PERMISSIONS.md](ROLE_PERMISSIONS.md).
+- **Open for later milestones.** Account registration, provisioning, approval, first Administrator bootstrap, administrative write authorization and audit, Auth session revocation, retention and hard deletion, the verified academic calendar and subject/syllabus sources, historical allocation access, and academic or recruitment disclosure rules.
+
+## Database foundation approval on 2026-12-05
+
+- **Approved.** Implement only the nine foundation tables, fixed reference data and least-privilege access matrix on local Supabase. Each user can have one current role. New profiles default to pending and role grants require trusted provisioning. Pending and suspended users are denied protected data even if they still hold a valid Auth session.
+- **Approved provisioning requirements.** Provision the first Administrator through a trusted administrative operation. Require account approval for Student registration, authorized provisioning for Teacher and Placement Officer accounts, and Administrator verification for Recruiter registration. Those workflows and their UI are deferred.
+- **Approved historical protections.** Preserve referenced institutional relationships and deny historical teacher access until explicitly authorized. Institutional operational data requires verified sources. The allocation foreign key includes the division's session so changing a division's session cannot silently move its historical allocations.
+- **Deferred.** Administrative writes and audit logging, Auth session revocation, retention and hard deletion, verified session dates and partial overlap rules, syllabus versioning, enrollment-based access and cross-module disclosure rules.
