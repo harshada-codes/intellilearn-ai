@@ -11,6 +11,7 @@ export type Database = {
                     "ends_on": string;
                     "id": string;
                     "name": string;
+                    "source_reference": string | null;
                     "starts_on": string;
                     "updated_at": string;
                 };
@@ -20,6 +21,7 @@ export type Database = {
                     "ends_on": string;
                     "id"?: string;
                     "name": string;
+                    "source_reference"?: string | null;
                     "starts_on": string;
                     "updated_at"?: string;
                 };
@@ -28,6 +30,7 @@ export type Database = {
                     "ends_on"?: string;
                     "id"?: string;
                     "name"?: string;
+                    "source_reference"?: string | null;
                     "starts_on"?: string;
                     "updated_at"?: string;
                 };
@@ -65,6 +68,7 @@ export type Database = {
                     "id": string;
                     "label": string;
                     "semester_id": string;
+                    "source_reference": string | null;
                     "updated_at": string;
                 };
                 ComputedFields: never;
@@ -75,6 +79,7 @@ export type Database = {
                     "id"?: string;
                     "label": string;
                     "semester_id": string;
+                    "source_reference"?: string | null;
                     "updated_at"?: string;
                 };
                 Update: {
@@ -84,6 +89,7 @@ export type Database = {
                     "id"?: string;
                     "label"?: string;
                     "semester_id"?: string;
+                    "source_reference"?: string | null;
                     "updated_at"?: string;
                 };
                 Relationships: [
@@ -196,31 +202,37 @@ export type Database = {
             };
             "subjects": {
                 Row: {
+                    "archived_at": string | null;
                     "branch_id": string;
                     "code": string;
                     "created_at": string;
                     "id": string;
                     "name": string;
                     "semester_id": string;
+                    "source_reference": string | null;
                     "updated_at": string;
                 };
                 ComputedFields: never;
                 Insert: {
+                    "archived_at"?: string | null;
                     "branch_id": string;
                     "code": string;
                     "created_at"?: string;
                     "id"?: string;
                     "name": string;
                     "semester_id": string;
+                    "source_reference"?: string | null;
                     "updated_at"?: string;
                 };
                 Update: {
+                    "archived_at"?: string | null;
                     "branch_id"?: string;
                     "code"?: string;
                     "created_at"?: string;
                     "id"?: string;
                     "name"?: string;
                     "semester_id"?: string;
+                    "source_reference"?: string | null;
                     "updated_at"?: string;
                 };
                 Relationships: [
@@ -257,6 +269,7 @@ export type Database = {
                     "division_id": string;
                     "id": string;
                     "semester_id": string;
+                    "source_reference": string | null;
                     "subject_id": string;
                     "teacher_id": string;
                     "teacher_role_code": string;
@@ -271,6 +284,7 @@ export type Database = {
                     "division_id": string;
                     "id"?: string;
                     "semester_id": string;
+                    "source_reference"?: string | null;
                     "subject_id": string;
                     "teacher_id": string;
                     "teacher_role_code"?: never;
@@ -284,6 +298,7 @@ export type Database = {
                     "division_id"?: string;
                     "id"?: string;
                     "semester_id"?: string;
+                    "source_reference"?: string | null;
                     "subject_id"?: string;
                     "teacher_id"?: string;
                     "teacher_role_code"?: never;
@@ -448,6 +463,29 @@ export type Database = {
                     "p_seconds": number;
                 };
                 Returns: boolean;
+            };
+            "institution_change": {
+                Args: {
+                    "p_action": string;
+                    "p_actor": string;
+                    "p_input": Json;
+                    "p_request": string;
+                    "p_session": string;
+                    "p_target"?: string;
+                };
+                Returns: string;
+            };
+            "institution_teacher_options": {
+                Args: {
+                    "p_actor": string;
+                    "p_offset": number;
+                    "p_search": string;
+                    "p_session": string;
+                };
+                Returns: {
+                    "full_name": string;
+                    "id": string;
+                }[];
             };
         };
         Enums: {

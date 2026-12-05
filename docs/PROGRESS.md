@@ -13,6 +13,7 @@
 - [x] Initialize and test local Supabase
 - [x] Implement and verify the local database foundation for FR-01 and institutional hierarchy
 - [x] Implement FR-01 authentication and account management
+- [x] Implement and verify institutional hierarchy management
 - [ ] Implement FR-02 through FR-17
 - [ ] Deploy and complete evaluation/documentation
 
@@ -65,3 +66,17 @@ To repeat the isolated checks with Docker Desktop and the pinned CLI available, 
 - The database foundation suite passed **32/32** after the final migration, including its fresh catalog check and fixture cleanup. Both stacks replayed all three migrations. Type generation from the isolated database was reproducible. Local database advisors found no warning- or error-level issues on the isolated or development database.
 - ESLint, TypeScript, and the production build passed. A production smoke check served the login form with no-store headers and redirected a signed-out Administrator request to login. Headless Chrome verified mobile-width login, form submission, error feedback, and registration navigation. The credential scan found no credential-shaped values in project sources or privileged key markers in production client chunks. Isolated Auth tests also checked the rendered login page and client scripts for their server key.
 - Applied migration 20261205154931 to the normal loopback database after a dry run. Confirmed the approved Auth configuration and zero Auth users, profiles, role assignments, onboarding records, and audit events in the development database. Real account verification remains a manual Administrator operation. See the README for the trusted bootstrap and manual walkthrough.
+
+## Institutional hierarchy Phase A review on 2026-12-05
+
+- Reviewed the Phase I report, project plans, existing migrations, account authorization and audit functions, and foundation and authentication suites. The developer reports that one genuine active Administrator has since been bootstrapped.
+- Documented the proposed hierarchy rules, permissions, API and UI design, additive migration and verification plan. [Proposal and approval decisions](DECISION_LOG.md#institutional-hierarchy-phase-a-proposal-on-2026-12-05)
+- This review checkpoint produced the proposal for developer approval. It involved documentation and left the working database untouched.
+
+## Institutional hierarchy verified on 2026-12-05
+
+- Implemented six Administrator sections, the Teacher current allocation view, restricted Node.js APIs, verified source references and atomic institutional audit events. Branches and semesters remain read-only. Session dates use `Asia/Kolkata`, and PostgreSQL rejects overlapping ranges. Allocation activation follows the verified timetable. [Approved decisions](DECISION_LOG.md#institutional-hierarchy-approval-on-2026-12-05)
+- The hierarchy integration suite passed **8/8** checks on a fresh isolated stack, including the mobile-width Chrome workflow, role denial, direct API and RPC checks, OTP and revoked sessions, same-token suspension, overlap and concurrent writes, duplicate prevention, historical relationships, audit rollback and idempotent retries. A separate upgrade test passed after applying the additive migration to a pre-migration stack and comparing existing account, audit and academic rows. It verified inclusive visibility on the final session date and concurrent database exclusion.
+- The database foundation regression passed **32/32**, the Auth provider probe passed **1/1**, and the Auth end-to-end regression passed **13/13**. Type generation from the isolated schema completed. ESLint, TypeScript checking, the Next.js production build, and credential scans of sources, browser responses and production client assets passed. Local Supabase advisors reported no warning- or error-level issues on the isolated migrated stack or the working stack.
+- The approved migration `20261205172520` was applied to the verified loopback database after a dry run. A before-and-after record comparison confirmed the genuine active Administrator, associated account rows and prior audit rows were preserved. The working database contained zero institutional records at migration time. All synthetic verification records were created inside disposable projects and their Docker containers and volumes were checked after cleanup.
+- Semester-specific calendar windows, historical Teacher access, early withdrawal, historical backfill and same-code syllabus revisions remain deferred. Use verified data when populating the operational hierarchy. [Manual walkthrough](../README.md#manage-the-institutional-hierarchy)

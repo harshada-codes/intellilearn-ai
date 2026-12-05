@@ -24,6 +24,32 @@ Successful JSON responses contain data. Failures contain error.code and error.me
 
 An approval or suspension retry with the same request ID, action, actor, and target returns the previous successful outcome. An approval request must attest to manual verification. The server reads the applicable role and readiness from the database. The status response contains only status and role. Password setup and recovery use server-side, transient Auth sessions.
 
+## Institutional hierarchy contracts
+
+All paths in the table except the Teacher route are relative to `/api/institution/admin` and require an active Administrator. Node.js Route Handlers use the existing SSR cookie refresh and private, no-store responses. In lists, `q` is a literal search up to 100 characters and `offset` is an integer from 0 to 100000. Lists use a stable order and return `{ data: { items, nextOffset } }` with up to 25 entries. Session, division, subject and assignment lists include `sourceReference` for Administrators. The Teacher allocation route derives ownership from the signed-in session.
+
+| Method and path | Query or body | Response fields or operation |
+| --- | --- | --- |
+| `GET /branches`, `GET /semesters` | Optional `q` | Branch ID, code and name, or semester ID, number and year level. |
+| `GET /sessions` | `q`, `offset`, `status` | ID, name, start and end dates, calculated date status, correction eligibility and `updatedAt`. |
+| `POST /sessions`, `PATCH /sessions/{id}` | `name`, `startsOn`, `endsOn` | Create or correct an eligible session. |
+| `GET /divisions` | `q`, `offset`, `academicYearId`, `branchId`, `semesterId` | ID, label, linked session, branch and semester, correction eligibility and `updatedAt`. |
+| `POST /divisions`, `PATCH /divisions/{id}` | `academicYearId`, `branchId`, `semesterId`, `label` | Create or correct an eligible division. |
+| `GET /subjects` | `q`, `offset`, `branchId`, `semesterId`, `status` | ID, code, name, linked branch and semester, `archivedAt`, correction eligibility and `updatedAt`. |
+| `POST /subjects`, `PATCH /subjects/{id}` | `branchId`, `semesterId`, `code`, `name` | Create or correct an eligible subject. |
+| `POST /subjects/{id}/archive` | `confirmed: true` | Archive an eligible subject. |
+| `GET /teacher-options` | `q`, `offset` | ID and display name from eligible Teacher accounts. |
+| `GET /assignments` | `q`, `offset`, `academicYearId`, `branchId`, `semesterId`, `divisionId`, `subjectId`, `teacherId`, `status` | Allocation ID, Teacher ID and display name, linked institutional records, `active` and `updatedAt`. |
+| `POST /assignments` | `teacherId`, `subjectId`, `divisionId` | Create an inactive allocation. The database derives its context. |
+| `POST /assignments/{id}/activate`, `POST /assignments/{id}/deactivate` | `confirmed: true` | Change allocation visibility without changing its identity. |
+| `GET /api/institution/me/assignments` | Active Teacher session, optional `offset` | Own current allocation IDs and the linked session name and dates, branch code and name, semester number and year level, division label and subject code and name. |
+
+`PATCH` accepts the complete set of editable fields shown above. Mutations require the configured origin, strict JSON up to 4 KiB and a client-generated UUID `requestId`. Edits and transitions include `expectedUpdatedAt`, copied verbatim from the list result. Creation, correction and activation also require `verified: true` and a `sourceReference` for the institutional source check. Requests with unknown fields, invalid IDs or dates, malformed input or out-of-range filters are rejected.
+
+Session status values are `upcoming`, `current` and `ended`. Subject status values are `available` and `archived`. Assignment status values are `active` and `inactive`, while the session filter provides date context. An active flag alone does not determine Teacher visibility.
+
+Successful mutations return `{ data: { id, requestId } }` with HTTP 201 on creation and 200 on updates. An exact retry uses the same action, request ID, actor and normalized payload and returns the original acknowledgement. Reuse of the same action and request ID for a different actor or payload returns 409. Errors follow `{ error: { code, message } }`. Use 400 for invalid input, 401 for absent or invalid authentication, 403 for a disallowed role, account state or origin, 404 for a missing authorized target, 409 for duplicates, stale versions or ineligible changes, and 503 for a dependency failure.
+
 ## Proposed later contracts
 
 Candidate routes (not final): GET /api/me; GET /api/branches; GET /api/subjects; GET /api/students/me; GET /api/students/me/academic-records; POST /api/academic-records (authorized writers only); POST /api/attendance-records; POST /api/predictions; GET /api/predictions; GET /api/weak-areas; GET /api/dashboard; POST /api/roadmaps; GET /api/learning-recommendations; POST /api/tutor/messages; POST /api/skill-gaps; GET /api/career-recommendations; GET /api/project-recommendations; GET /api/hackathons; GET /api/internships; GET /api/placements; GET /api/companies; GET /api/growth; GET /api/journey.

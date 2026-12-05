@@ -1,9 +1,10 @@
 
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { readJsonBody } from "@/lib/read-json-body";
 import { requestAuth } from "@/lib/supabase/auth-session";
 import {
-  appOrigin, beginOnboarding, changeAccount, contextFor, destination,
+  beginOnboarding, changeAccount, contextFor, destination,
   enforceLimit, listAccounts, requireIdentity, sendCode, setPassword, unavailable,
 } from "@/features/auth/server";
 import {
@@ -25,37 +26,6 @@ function failure(error: unknown) {
       ? { code: error.code, message: error.message }
       : { code: "auth_unavailable", message: "Authentication is temporarily unavailable. Try again shortly." },
   }, { status: known ? error.status : 503 });
-}
-
-async function readBody(request: NextRequest): Promise<Record<string, unknown>> {
-  if (request.headers.get("origin") !== appOrigin()) {
-    throw new RequestError(403, "invalid_origin", "Submit this request from IntelliLearn AI.");
-  }
-  if (request.headers.get("content-type")?.split(";")[0] !== "application/json" || !request.body) {
-    invalid("Send the form as JSON.");
-  }
-  const reader = request.body.getReader();
-  const decoder = new TextDecoder("utf-8", { fatal: true });
-  let text = "";
-  let total = 0;
-  try {
-    for (;;) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > 4096) {
-        await reader.cancel();
-        invalid("The form is too large.");
-      }
-      text += decoder.decode(value, { stream: true });
-    }
-    const parsed: unknown = JSON.parse(text + decoder.decode());
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) invalid("Send a valid form.");
-    return parsed as Record<string, unknown>;
-  } catch (error) {
-    if (error instanceof RequestError) throw error;
-    invalid("Send a valid form.");
-  }
 }
 
 type Auth = ReturnType<typeof requestAuth>;
@@ -140,7 +110,7 @@ export async function POST(request: NextRequest, route: Route) {
   const auth = requestAuth(request);
   try {
     const { operation } = await route.params;
-    return auth.apply(await processForm(operation, await readBody(request), auth));
+    return auth.apply(await processForm(operation, await readJsonBody(request), auth));
   } catch (error) {
     return auth.apply(failure(error));
   }

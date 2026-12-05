@@ -25,6 +25,10 @@ export default async function RoleLanding({
       <section className="max-w-xl space-y-2 rounded-2xl border border-slate-200 bg-white p-7">
         <h1 className="text-3xl font-semibold tracking-tight">{roleLabels[role]} account</h1>
         <p className="text-slate-700">You are signed in and your account is active.</p>
+        {role === "teacher" && (
+          <Link className="inline-block text-sm font-semibold text-indigo-800 hover:underline"
+            href="/account/teacher/allocations" prefetch={false}>My allocations</Link>
+        )}
       </section>
     );
   }
@@ -36,6 +40,8 @@ export default async function RoleLanding({
   return (
     <>
       <h1 className="text-3xl font-semibold tracking-tight">Manage accounts</h1>
+      <Link className="inline-block text-sm font-semibold text-indigo-800 hover:underline"
+        href="/account/administrator/institution" prefetch={false}>Manage institution</Link>
       {done === "approve" && <p role="status" className="text-sm text-emerald-800">Account approved.</p>}
       {done === "suspend" && <p role="status" className="text-sm text-emerald-800">Account suspended.</p>}
       <details className="rounded-2xl border border-slate-200 bg-white p-5">
