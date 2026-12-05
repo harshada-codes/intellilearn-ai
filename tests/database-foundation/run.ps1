@@ -31,6 +31,7 @@ try {
     $config = [regex]::Replace($config, "(?<!\d)$port(?!\d)", [string]($port + $portOffset))
   }
   [System.IO.File]::WriteAllText((Join-Path $testSupabase 'config.jsonc'), $config, (New-Object System.Text.UTF8Encoding($false)))
+  Copy-Item -LiteralPath 'supabase/templates' -Destination $testSupabase -Recurse
   Get-ChildItem -LiteralPath 'supabase/migrations' -Filter '*.sql' | Copy-Item -Destination $testMigrations
 
   $startAttempted = $true

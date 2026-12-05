@@ -12,7 +12,8 @@
 - [x] Scaffold and verify the Next.js application foundation
 - [x] Initialize and test local Supabase
 - [x] Implement and verify the local database foundation for FR-01 and institutional hierarchy
-- [ ] Implement remaining FR-01 workflows and FR-02 through FR-17
+- [x] Implement FR-01 authentication and account management
+- [ ] Implement FR-02 through FR-17
 - [ ] Deploy and complete evaluation/documentation
 
 ## Application foundation verified on 2026-12-05
@@ -55,3 +56,12 @@ To repeat the isolated checks with Docker Desktop and the pinned CLI available, 
 .\tests\database-foundation\run.ps1
 .\tests\database-foundation\run.ps1 -CatalogOnly -ApiPort 55521
 ```
+
+## FR-01 verified on 2026-12-05
+
+- Implemented email/password login, application-mediated Student and Recruiter registration, Mailpit verification, manual approval, staff provisioning, trusted first Administrator bootstrap, recovery, logout, five protected role landing pages, and audited suspension.
+- On GoTrue 2.199.0, verified direct signup disabled, autoconfirm off, a 12-character minimum, a 900-second code lifetime, and a 60-second resend interval. Both confirmation and recovery emails reached the isolated Mailpit instance.
+- The isolated provider probe passed **1/1**. The Next.js, Supabase and Mailpit end-to-end suite passed **13/13**, including pending access, all five routes, privilege escalation prevention, audit rollback and retries, suspension with the same token, reset and logout revocation, and recovery of an expired browser session through Proxy. PostgREST tolerated its normal expiry clock skew on the first run. The final migration checks the signed expiry in RLS and the corrected test verified immediate protected-row denial.
+- The database foundation suite passed **32/32** after the final migration, including its fresh catalog check and fixture cleanup. Both stacks replayed all three migrations. Type generation from the isolated database was reproducible. Local database advisors found no warning- or error-level issues on the isolated or development database.
+- ESLint, TypeScript, and the production build passed. A production smoke check served the login form with no-store headers and redirected a signed-out Administrator request to login. Headless Chrome verified mobile-width login, form submission, error feedback, and registration navigation. The credential scan found no credential-shaped values in project sources or privileged key markers in production client chunks. Isolated Auth tests also checked the rendered login page and client scripts for their server key.
+- Applied migration 20261205154931 to the normal loopback database after a dry run. Confirmed the approved Auth configuration and zero Auth users, profiles, role assignments, onboarding records, and audit events in the development database. Real account verification remains a manual Administrator operation. See the README for the trusted bootstrap and manual walkthrough.

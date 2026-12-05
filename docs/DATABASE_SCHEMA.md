@@ -45,3 +45,18 @@ Support: audit_logs, system_settings.
 ## Future constraints and migration gates
 
 Proposed academic records constraints include 0 ≤ obtained marks ≤ maximum, maximum > 0, 0 ≤ attended sessions ≤ total, and percentages from 0 to 100. The future enrollment and records schema must preserve branch and semester consistency with subjects and allocations. The wider 45-table estimate remains a planning draft. Approval and verification of the nine foundation tables are tracked in the [decision log](DECISION_LOG.md) and [progress log](PROGRESS.md).
+
+
+## FR-01 account workflows
+
+The [account workflows migration](../supabase/migrations/20261205154931_account_workflows.sql) keeps the nine foundation tables and installs three RLS-enabled tables in the non-exposed intellilearn_accounts schema.
+
+| Table | Responsibility |
+| --- | --- |
+| onboarding | One request per normalized email, with the requested role, display name, optional Recruiter organization, responsible staff-provisioning actor, bound Auth UUID, and setup timestamp. A private unique constraint serializes the first Administrator request. |
+| audit_logs | Append-only administrative events through application operations. Records a request UUID, actor UUID, target UUID, action, and timestamp. A unique action and request combination makes state-change retries safe. |
+| rate_buckets | Expiring, keyed attempt counters for a local source and account. Stores no email address or raw client identifier. |
+
+A reservation is bound only to an Auth identity with its matching trusted provisioning reference and email. Profile creation remains pending. Student and Recruiter role assignment, activation, and audit commit together after setup and manual review. Staff receives the authorized role at password setup, and suspension updates status while preserving existing assignments. The audited first Administrator operation is available to the trusted local database operator.
+
+Public-schema functions are invoker wrappers executable only by the service role. They call narrowly granted security-definer functions with empty search paths in the private schema. The nine foundation tables retain their existing table grants and RLS policies. Their role lookup additionally checks confirmed email, a live Auth session, and the signed password authentication method. Generated TypeScript types include the wrapper signatures.

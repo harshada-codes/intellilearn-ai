@@ -390,7 +390,65 @@ export type Database = {
             [_ in never]: never;
         };
         Functions: {
-            [_ in never]: never;
+            "auth_account_context": {
+                Args: {
+                    "p_session": string;
+                    "p_user": string;
+                };
+                Returns: Json;
+            };
+            "auth_admin_accounts": {
+                Args: {
+                    "p_actor": string;
+                    "p_offset": number;
+                    "p_session": string;
+                };
+                Returns: Json;
+            };
+            "auth_admin_change": {
+                Args: {
+                    "p_action": string;
+                    "p_actor": string;
+                    "p_request": string;
+                    "p_session": string;
+                    "p_target": string;
+                };
+                Returns: undefined;
+            };
+            "auth_attach_account": {
+                Args: {
+                    "p_actor"?: string;
+                    "p_request": string;
+                    "p_session"?: string;
+                };
+                Returns: string;
+            };
+            "auth_finish_setup": {
+                Args: {
+                    "p_session": string;
+                    "p_user": string;
+                };
+                Returns: undefined;
+            };
+            "auth_reserve_account": {
+                Args: {
+                    "p_actor"?: string;
+                    "p_email": string;
+                    "p_name": string;
+                    "p_org"?: string;
+                    "p_role": string;
+                    "p_session"?: string;
+                };
+                Returns: string;
+            };
+            "auth_take_limit": {
+                Args: {
+                    "p_bucket": string;
+                    "p_limit": number;
+                    "p_seconds": number;
+                };
+                Returns: boolean;
+            };
         };
         Enums: {
             [_ in never]: never;
@@ -400,7 +458,7 @@ export type Database = {
         };
     };
 };
-type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>;
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
 type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
 export type Tables<DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"]) | {
     schema: keyof DatabaseWithoutInternals;
