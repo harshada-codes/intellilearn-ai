@@ -29,6 +29,14 @@ export default async function RoleLanding({
           <Link className="inline-block text-sm font-semibold text-indigo-800 hover:underline"
             href="/account/teacher/allocations" prefetch={false}>My allocations</Link>
         )}
+        {role === "teacher" && (
+          <Link className="block text-sm font-semibold text-indigo-800 hover:underline"
+            href="/account/teacher/academics" prefetch={false}>Manage academic records</Link>
+        )}
+        {role === "student" && (
+          <Link className="block text-sm font-semibold text-indigo-800 hover:underline"
+            href="/account/student/academics" prefetch={false}>Academic profile</Link>
+        )}
       </section>
     );
   }
@@ -42,6 +50,8 @@ export default async function RoleLanding({
       <h1 className="text-3xl font-semibold tracking-tight">Manage accounts</h1>
       <Link className="inline-block text-sm font-semibold text-indigo-800 hover:underline"
         href="/account/administrator/institution" prefetch={false}>Manage institution</Link>
+      <Link className="block text-sm font-semibold text-indigo-800 hover:underline"
+        href="/account/administrator/students" prefetch={false}>Manage student academics</Link>
       {done === "approve" && <p role="status" className="text-sm text-emerald-800">Account approved.</p>}
       {done === "suspend" && <p role="status" className="text-sm text-emerald-800">Account suspended.</p>}
       <details className="rounded-2xl border border-slate-200 bg-white p-5">

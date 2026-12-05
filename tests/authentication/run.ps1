@@ -4,12 +4,17 @@ param(
   [switch]$GenerateTypes,
   [switch]$Institution,
   [switch]$Upgrade,
+  [switch]$Academics,
+  [switch]$AcademicUpgrade,
   [ValidateRange(55001, 55990)][int]$ApiPort = 55621,
   [ValidateRange(3100, 3999)][int]$AppPort = 3180
 )
 
 $ErrorActionPreference = 'Stop'
-if ($Upgrade -and ($ProbeOnly -or $Institution -or $GenerateTypes)) { throw 'Run the isolated upgrade check on its own.' }
+if (($Upgrade -or $AcademicUpgrade) -and ($ProbeOnly -or $Institution -or $GenerateTypes -or $Academics -or ($Upgrade -and $AcademicUpgrade))) {
+  throw 'Run the isolated upgrade check on its own.'
+}
+if ($Academics -and ($Institution -or $ProbeOnly)) { throw 'Run the academic application check on its own.' }
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
 $tempRoot = (Resolve-Path -LiteralPath ([System.IO.Path]::GetTempPath())).Path
 $project = 'intellilearn-auth-check-' + [guid]::NewGuid().ToString('N').Substring(0, 8)
@@ -30,7 +35,7 @@ try {
   $null = New-Item -ItemType Directory -Path (Join-Path $supabase 'migrations') -Force
   $config = [System.IO.File]::ReadAllText((Join-Path $root 'supabase/config.jsonc'))
   $config = $config.Replace('"intellilearn-ai"', ('"' + $project + '"')).Replace('127.0.0.1:3000', "127.0.0.1:$AppPort")
-  if (-not ($ProbeOnly -or $Institution -or $Upgrade)) { $config = $config.Replace('"jwt_expiry": 3600', '"jwt_expiry": 120') }
+  if (-not ($ProbeOnly -or $Institution -or $Upgrade -or $Academics -or $AcademicUpgrade)) { $config = $config.Replace('"jwt_expiry": 3600', '"jwt_expiry": 120') }
   $offset = $ApiPort - 54321
   foreach ($port in @(54320, 54321, 54322, 54323, 54324, 54325, 54326, 54327, 54329, 8083)) {
     $config = [regex]::Replace($config, "(?<!\d)$port(?!\d)", [string]($port + $offset))
@@ -39,6 +44,7 @@ try {
   Copy-Item -LiteralPath 'supabase/templates' -Destination $supabase -Recurse
   $migrations = Get-ChildItem -LiteralPath 'supabase/migrations' -Filter '*.sql' | Sort-Object Name
   if ($Upgrade) { $migrations = $migrations | Where-Object { $_.Name -lt '20261205172520_institutional_management.sql' } }
+  if ($AcademicUpgrade) { $migrations = $migrations | Where-Object { $_.Name -lt '20261205182400_student_academic_profile.sql' } }
   $migrations | Copy-Item -Destination (Join-Path $supabase 'migrations')
 
   $attempted = $true
@@ -97,6 +103,14 @@ fs.writeFileSync(path, "// Generated from the local public schema by Supabase CL
   if ($Upgrade) {
     node --test tests/institutional/upgrade.mjs
     if ($LASTEXITCODE -ne 0) { throw 'The isolated upgrade checks failed.' }
+  } elseif ($AcademicUpgrade) {
+    node --test tests/academics/upgrade.mjs
+    if ($LASTEXITCODE -ne 0) { throw 'The isolated academic upgrade checks failed.' }
+  } elseif ($Academics) {
+    node --test tests/academics/application.mjs
+    if ($LASTEXITCODE -ne 0) { throw 'The academic application checks failed.' }
+    npx.cmd --no-install supabase db advisors --workdir $testRoot --level warn --fail-on warn
+    if ($LASTEXITCODE -ne 0) { throw 'The isolated database advisors reported an issue.' }
   } elseif ($Institution) {
     node --test tests/institutional/application.mjs
     if ($LASTEXITCODE -ne 0) { throw 'The institutional application checks failed.' }

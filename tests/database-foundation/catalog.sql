@@ -3,7 +3,7 @@ begin read only;
 
 do $$
 declare
-  tables text[] := array[
+  foundation_tables text[] := array[
     'academic_years', 'branches', 'divisions', 'profiles', 'roles', 'semesters',
     'subjects', 'teacher_assignments', 'user_roles'
   ];
@@ -11,12 +11,12 @@ declare
 begin
   if (select array_agg(table_name::text order by table_name)
       from information_schema.tables
-      where table_schema = 'public' and table_type = 'BASE TABLE') is distinct from tables then
-    raise exception 'Expected exactly the nine foundation tables';
+      where table_schema = 'public' and table_type = 'BASE TABLE' and table_name = any(foundation_tables)) is distinct from foundation_tables then
+    raise exception 'Expected all nine foundation tables';
   end if;
 
   foreach foundation_table in array (
-    select array_agg(('public.' || name)::regclass) from unnest(tables) as names(name)
+    select array_agg(('public.' || name)::regclass) from unnest(foundation_tables) as names(name)
   ) loop
     if not exists (
       select 1
@@ -56,7 +56,8 @@ begin
   if (select array_agg((conrelid::regclass::text || '->' || confrelid::regclass::text ||
                         ':' || confdeltype::text) order by conrelid::regclass::text, confrelid::regclass::text)
       from pg_catalog.pg_constraint
-      where contype = 'f' and connamespace = 'public'::regnamespace) is distinct from array[
+      where contype = 'f' and connamespace = 'public'::regnamespace
+        and conrelid in (select ('public.' || name)::regclass from unnest(foundation_tables) as names(name))) is distinct from array[
         'divisions->academic_years:r', 'divisions->branches:r', 'divisions->semesters:r',
         'profiles->auth.users:c', 'subjects->branches:r', 'subjects->semesters:r',
         'teacher_assignments->divisions:r', 'teacher_assignments->subjects:r',

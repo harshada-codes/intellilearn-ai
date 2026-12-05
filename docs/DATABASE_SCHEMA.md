@@ -26,12 +26,38 @@ The [configuration migration](../supabase/migrations/20261205144729_configure_da
 
 Academic sessions, divisions, subjects, teacher assignments, profiles and user role assignments start empty. Valid division rows require a verified session, branch and semester. Synthetic identities and academic fixtures belong only in the isolated test stack.
 
-## Future academic records proposal
+## FR-02 Student Academic Profile
 
-- student_profiles: id, unique user_id, unique enrollment_number, roll_number, admission_year, timestamps.
-- student_enrollments: id, student_id, division_id, status, enrolled_at, completed_at; preserve history.
-- academic_records: id, enrollment_id, subject_id, assessment_type/name/date, obtained_marks, maximum_marks, recorded_by, timestamps.
-- attendance_records: id, enrollment_id, subject_id, date, total_sessions, attended_sessions, recorded_by, created_at.
+### Report requirements
+
+FR-02 requires maintaining student profiles and relevant academic records. Section 5.2.2 names personal information, branch, division, academic year, semester, CGPA, semester-wise and subject-wise marks, attendance where available, skills, interests and career goals. The §4.7 narrative links academic records to students, semesters and subjects and describes attendance separately. Figure 4.6 embeds attendance in the academic record and placement in the student profile. The approved model stores separate attendance and dated placements. Annexure A.3 defines normalization from original marks and maxima. [FR-02](reference/IntelliLearn_Report.pdf#page=32) · [Profile fields](reference/IntelliLearn_Report.pdf#page=56) · [Database narrative and ER diagram](reference/IntelliLearn_Report.pdf#page=53) · [Academic model](reference/IntelliLearn_Report.pdf#page=72)
+
+### Implemented schema
+
+The additive migration creates seven academic tables, expanding the original four-table draft with subject registration, configurable assessment definitions and issued results. Supabase Auth owns credentials and email, `profiles` owns display name, and the existing hierarchy supplies session, branch, semester and division. The approved lifecycle uses database-managed UUIDs, created and updated timestamps, and revision counters. Preserve all existing rows through upgrade. [FR-02 migration](../supabase/migrations/20261205182400_student_academic_profile.sql) · [Approval](DECISION_LOG.md#fr-02-approval-and-implementation)
+
+| Table | Fields and relationships in addition to the UUID, revision and timestamps |
+| --- | --- |
+| `student_profiles` | One `user_id` per existing profile and Student role. The verified `enrollment_number` is a unique, trimmed, case-preserved string with no assumed institutional format. `skills`, `interests` and `career_goals` are optional self-reported information. The account link is immutable. |
+| `student_enrollments` | `student_id` and `division_id` foreign keys, a finite `starts_on` and exclusive `ends_before` within the academic session, optional `roll_number`, optional closure reason and `voided_at`. A range exclusion constraint prevents overlapping valid placements for one Student. |
+| `enrollment_subjects` | `enrollment_id` and `subject_id` foreign keys. One valid registration per pair, including verified electives. Branch and semester must match the enrolled division. `voided_at` retains erroneous links for review. |
+| `assessments` | `division_id`, `subject_id`, source-defined `assessment_key`, `assessment_type`, title, `assessed_on`, exact positive `maximum_marks` and `voided_at`. One valid definition per division, subject and sitting identifier. The definition freezes once any marks reference it. A separate verified sitting preserves a reassessment as a separate observation. |
+| `academic_records` | `enrollment_subject_id`, `assessment_id`, the original `recorded_by_assignment_id`, `observation`, exact `obtained_marks` when scored, `released_at` and `voided_at`. The assessment owns the date and maximum. The assignment owns the original recorder. One valid mark per registration and assessment. |
+| `attendance_records` | `enrollment_subject_id`, original `recorded_by_assignment_id`, `attended_on`, integer `attended_sessions`, integer `total_sessions`, `released_at` and `voided_at`. One valid observation per registration and date. Accept `0/0` when zero sessions were expected. Accept `0/n` when the record shows absence. |
+| `enrollment_results` | `enrollment_id`, official issue date `published_on`, optional institution-supplied `result_code`, optional `cgpa` and `cgpa_scale_max`, optional `sgpa` and `sgpa_scale_max`, local `released_at` and `voided_at`. At least one official value must be supplied. Each grade requires its positive original scale and must lie between zero and that maximum. One valid official result per enrollment. |
+
+Academic foreign keys restrict key updates and deletion. The indexes support roster lookup, per-Student history and foreign-key joins. Parent guards freeze referenced definitions and the original Teacher allocation identity while allowing allocation activation changes. Transactions lock the relevant scope during writes. The student role reference prevents an Auth or role cascade from deleting linked history. The enrollment interval can end on the day after the session's inclusive last day. Determine the current calendar day in `Asia/Kolkata`. No roll-number reuse rule or grading precision beyond input bounds was inferred from the report. [PostgreSQL constraints](https://www.postgresql.org/docs/17/ddl-constraints.html) · [Range exclusion constraints](https://www.postgresql.org/docs/17/rangetypes.html#RANGETYPES-CONSTRAINT)
+
+### Enrollment, publication and correction lifecycle
+
+- An Administrator creates the academic profile for an active confirmed Student. Verify each placement and subject registration against the institutional source. Compare the effective dates to distinguish scheduled, current and ended placements. For a manual transfer or semester change, close the previous placement at the supplied boundary and create the verified successor atomically. Previous registrations and observations remain attached to their original placement. A shortened period must still contain valid observations. An unused placement can be corrected. A voided erroneous placement can be replaced in the same transaction after its valid dependent observations and results have been addressed.
+- Eligible Teachers enter marks and daily attendance for active allocations and current registered students. Observations must fall within the placement and on or before the institution's current day. Marks distinguish a scored value including zero, explicit absence, and unavailable marks. An assessment without a released observation has a separate display state. Attendance with no record remains unavailable. The displayed percentage uses the observed numerator and denominator and is unavailable when zero sessions were expected.
+- New marks, attendance and issued results begin awaiting review. An Administrator verifies the source and releases an eligible revision. A correction to a released record withdraws it from the Student view and requires a fresh release. Teacher corrections are limited to their original records within an eligible current assignment and enrollment. Verified historical corrections and voids require Administrator authority, a source reference and a reason. The application has no academic deletion operation.
+- Official changes and the private audit event commit together. Events include actor, affected row, action, request ID, timestamp, relevant revisions and before/after values, source, and correction reason. Store the successor in the same transition event when supplied. Store a payload fingerprint for exact retries. Self-reported fields are excluded from official audit snapshots. Current values remain in the records and earlier releases and corrections remain in audit history.
+
+### Machine Learning readiness
+
+The model retains exact observed marks, maximum marks, assessment identity and type, occurrence dates, academic placement, attendance numerators and denominators, officially issued grades, and release and correction history. These fields support point-in-time selection and semester grouping with original values. Derived score percentages are display values. Future work requires verified dataset provenance and coverage, access approval, a prediction target and observation cutoff, missing-value and retake treatment, assessment and syllabus comparability, a leakage-safe split by time and Student, and evaluation on held-out data. Overall weighting and topic-level analysis require verified weight or topic data. The milestone includes no predictions or model metrics. [Academic normalization and inputs](reference/IntelliLearn_Report.pdf#page=73) · [Evaluation model](reference/IntelliLearn_Report.pdf#page=75)
 
 ## Extensions (32 proposed tables)
 Academic intelligence: performance_predictions (student/enrollment/model/target/score/input snapshot/date), weak_areas (student/subject/record/topic/score/target/gap/date), subject_targets (subject/assessment/threshold), ml_model_versions (algorithm/dataset/version/metrics/artifact/date).
@@ -42,9 +68,7 @@ Opportunities: companies, recruiter_profiles (user/company/verification), hackat
 Growth: student_projects, student_certifications, student_experiences, growth_snapshots (student/enrollment/metrics/date), student_journey_memory (student/event/summary/source/time).
 Support: audit_logs, system_settings.
 
-## Future constraints and migration gates
-
-Proposed academic records constraints include 0 ≤ obtained marks ≤ maximum, maximum > 0, 0 ≤ attended sessions ≤ total, and percentages from 0 to 100. The future enrollment and records schema must preserve branch and semester consistency with subjects and allocations. The wider 45-table estimate remains a planning draft. Approval and verification of the nine foundation tables are tracked in the [decision log](DECISION_LOG.md) and [progress log](PROGRESS.md).
+The wider 45-table estimate remains a planning draft. Milestone approvals and verification are tracked in the [decision log](DECISION_LOG.md) and [progress log](PROGRESS.md).
 
 
 ## FR-01 account workflows
