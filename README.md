@@ -1,5 +1,17 @@
 # IntelliLearn AI
-Personalized Learning and Performance Prediction Platform. Fresh implementation of the final Phase I report; all 17 modules are pending. Single developer using Windows, VS Code and Codex. This package contains planning documents only, not a running application.
+Personalized Learning and Performance Prediction Platform. Fresh implementation of the final Phase I report; all 17 modules are pending. Single developer using Windows, VS Code and Codex. The Next.js foundation serves a public landing page.
+
+## Run locally
+
+Use Node.js 24 and npm. Run these commands from the repository root in Windows PowerShell.
+
+```powershell
+npm.cmd ci
+npm.cmd run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). Run `npm.cmd run lint`, `npm.cmd run typecheck`, and `npm.cmd run build` to verify the foundation. Use `npm.cmd start` after a successful build to serve the production output.
+
 ## Setup order
 1. Keep the final report locally in docs/reference/IntelliLearn_Report.pdf.
 2. Review decision log and approve foundation decisions.
