@@ -1,16 +1,33 @@
-# Logical database proposal (not executable SQL)
-Report §4.7 identifies User, UserRole, StudentProfile, AcademicRecord, AttendanceRecord, PerformancePrediction, WeakArea, Branch, Division, Semester, Subject, TeacherAssignment. Figure 4.6 embeds role, semester and attendance in other entities; proposal separates them. Auth owns passwords. UUID PKs, FK constraints, timestamps, restrictive RLS and versioned migrations. Fields below are proposed, not report mandates.
+# Database schema
 
-## Foundation (13 tables)
-- profiles: id (auth.users FK), full_name, account_status, timestamps; optional phone/avatar.
-- roles: id, unique name, description; five configured roles.
-- user_roles: id, user_id, role_id, assigned_by, assigned_at; proposed one active role.
-- branches: id, unique code, name, active.
-- academic_years: id, session name, start/end dates, active.
-- semesters: id, unique number 1–8, year_level 1–4.
-- divisions: id, branch_id, semester_id, academic_year_id, name; composite uniqueness.
-- subjects: id, branch_id, semester_id, code, name, syllabus_pattern, optional credits, active.
-- teacher_assignments: id, teacher_id, subject_id, division_id, active, assigned_at.
+## Approved database foundation
+
+The [Phase I report](reference/IntelliLearn_Report.pdf) defines role-aware access and data integrity in §§3.2–3.3, the five actors in §4.3, the logical entities in §4.7 and Figure 4.6, and the institutional hierarchy and access-control baseline in §§A.2.1 and A.2.6. Figure 4.6 places a role and password reference on User, embeds semester and attendance attributes, and repeats academic year as text. The §4.7 narrative describes UserRole, Semester, and AttendanceRecord separately. The foundation keeps identity and credentials in Supabase Auth, normalizes role and semester references, and represents a teacher's session through the assigned division. Attendance design belongs to the academic records milestone.
+
+The [schema migration](../supabase/migrations/20261205144723_create_database_foundation.sql) defines nine tables with UUID primary keys and required columns and foreign keys. Operational tables have database-managed `created_at` and `updated_at` timestamps with time zone. Migration-managed dictionaries have creation timestamps. Foreign keys and teacher allocation lookups use indexes.
+
+| Table | Columns and rules besides the UUID primary key |
+| --- | --- |
+| `profiles` | The primary key is also a foreign key to `auth.users.id`. `full_name` is nonblank and limited to 200 characters. `account_status` is `pending`, `active` or `suspended` and defaults to `pending`. Email and credentials stay in Auth. |
+| `roles` | Unique, fixed role code and unique display name. The five codes are `student`, `teacher`, `placement_officer`, `recruiter` and `administrator`. |
+| `user_roles` | `user_id` references `profiles` and is unique, allowing one current assignment per profile. `role_code` references the unique `roles.code`. The pair `(user_id, role_code)` is also a unique foreign-key target for teacher allocations. A profile may exist before it receives a role. |
+| `branches` | Unique branch code limited to the six report codes, with a required display name from the report. |
+| `academic_years` | Dated institutional sessions with a nonblank, unique session name, finite start and end dates, and an end date after the start date. Exact duplicate date ranges are rejected. Rules for partially overlapping sessions require a verified institutional calendar. |
+| `semesters` | Unique integer number from 1 through 8. The number determines the stored year level so the two values cannot disagree. |
+| `divisions` | Required academic session, branch and semester foreign keys. One row per `(academic_year_id, branch_id, semester_id, label)`. The label is limited to `A` or `B`. |
+| `subjects` | Required branch and semester foreign keys, nonblank name and code, and case-insensitive code uniqueness within a branch and semester. Syllabus versions and credits require a verified source. |
+| `teacher_assignments` | One row per `(teacher_id, subject_id, division_id)`. A composite foreign key to `user_roles` requires the Teacher role. Composite foreign keys require the subject and division to share a branch and semester and the allocation to use the division's academic session. A referenced division cannot be moved to another session. Allocations default to inactive and require explicit activation. Separate verified teachers may have allocations for the same subject and division. |
+
+An Auth user deletion cascades to their profile and a profile deletion cascades to its role assignment. Allocations restrict deletion or changing the referenced Teacher role, including when an allocation is inactive. Suspension immediately removes foundation access while preserving allocations. A hard deletion or Teacher role change for someone with allocations requires an explicit decision about those records. Other references restrict deletion and key updates while dependent rows exist.
+
+### Permanent configuration
+
+The [configuration migration](../supabase/migrations/20261205144729_configure_database_foundation.sql) installs five roles (Student, Teacher, Placement Officer, Recruiter and Administrator), six branches (COMP, IT, AIDS, MECH, CIVIL and ENTC) and semesters 1–8. Semesters 1–2 map to FE, 3–4 to SE, 5–6 to TE, and 7–8 to BE. A and B are enforced by a division label constraint.
+
+Academic sessions, divisions, subjects, teacher assignments, profiles and user role assignments start empty. Valid division rows require a verified session, branch and semester. Synthetic identities and academic fixtures belong only in the isolated test stack.
+
+## Future academic records proposal
+
 - student_profiles: id, unique user_id, unique enrollment_number, roll_number, admission_year, timestamps.
 - student_enrollments: id, student_id, division_id, status, enrolled_at, completed_at; preserve history.
 - academic_records: id, enrollment_id, subject_id, assessment_type/name/date, obtained_marks, maximum_marks, recorded_by, timestamps.
@@ -25,5 +42,6 @@ Opportunities: companies, recruiter_profiles (user/company/verification), hackat
 Growth: student_projects, student_certifications, student_experiences, growth_snapshots (student/enrollment/metrics/date), student_journey_memory (student/event/summary/source/time).
 Support: audit_logs, system_settings.
 
-## Constraints and migration gates
-Marks 0≤obtained≤maximum, maximum>0; attendance 0≤attended≤total; percentages 0–100. Enforce subject/enrollment/assignment branch-semester consistency at DB level. Define composite uniqueness, FK delete behavior, indexes and status domains before SQL. Never allow self role escalation. Apply RLS and test negative cases before exposing tables. Create incrementally; table count 45 is a planning estimate, not fixed scope. No remote reset. Seed only approved reference configuration and isolated synthetic fixtures.
+## Future constraints and migration gates
+
+Proposed academic records constraints include 0 ≤ obtained marks ≤ maximum, maximum > 0, 0 ≤ attended sessions ≤ total, and percentages from 0 to 100. The future enrollment and records schema must preserve branch and semester consistency with subjects and allocations. The wider 45-table estimate remains a planning draft. Approval and verification of the nine foundation tables are tracked in the [decision log](DECISION_LOG.md) and [progress log](PROGRESS.md).
