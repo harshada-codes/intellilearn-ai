@@ -1,0 +1,5 @@
+# Architecture
+Report §4.2, Figure 4.1: five role interfaces → Next.js/React/Tailwind → Node.js/Next.js API routes → validation/business logic/authorization → Supabase Auth/PostgreSQL/RLS, Python/pandas/scikit-learn and Gemini SDK. Results appear in role dashboards.
+Proposed: modular monolith in one repo; TypeScript, npm; private FastAPI ML inference service. Browser never calls Gemini or private ML directly. User-scoped database access preserves RLS. External failures return honest error/empty states. ML training separate from inference; model version and evaluation recorded. Minimize AI context and validate outputs.
+
+Proposed directories: src/app (public/auth/role routes/API), src/features (one directory per module plus hierarchy), src/components (shared UI), src/lib (auth, authorization, validation, integrations), ml (training/evaluation/inference/tests), supabase/migrations, tests, docs. Local Docker Supabase for development; separate hosted deployment later. No legacy Dyad dependencies.
