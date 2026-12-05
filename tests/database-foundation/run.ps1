@@ -74,8 +74,12 @@ try {
 } finally {
   try {
     if ($startAttempted) {
-      npx.cmd --no-install supabase stop --workdir $testRoot | Out-Null
+      npx.cmd --no-install supabase stop --workdir $testRoot --no-backup | Out-Null
       if ($LASTEXITCODE -ne 0) { throw "Could not stop $project. Its configuration is in $testRoot." }
+      $containers = @(docker ps -aq --filter "name=$project")
+      $volumes = @(docker volume ls -q --filter "name=$project")
+      if ($LASTEXITCODE -ne 0 -or $containers.Count -or $volumes.Count) { throw "Resources remain for isolated project $project." }
+      Write-Output "Verified Docker resource cleanup for $project."
     }
     if (Test-Path -LiteralPath $testRoot -PathType Container) {
       $resolved = (Resolve-Path -LiteralPath $testRoot).Path

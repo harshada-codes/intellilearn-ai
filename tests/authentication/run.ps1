@@ -2,11 +2,14 @@
 param(
   [switch]$ProbeOnly,
   [switch]$GenerateTypes,
+  [switch]$Institution,
+  [switch]$Upgrade,
   [ValidateRange(55001, 55990)][int]$ApiPort = 55621,
   [ValidateRange(3100, 3999)][int]$AppPort = 3180
 )
 
 $ErrorActionPreference = 'Stop'
+if ($Upgrade -and ($ProbeOnly -or $Institution -or $GenerateTypes)) { throw 'Run the isolated upgrade check on its own.' }
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
 $tempRoot = (Resolve-Path -LiteralPath ([System.IO.Path]::GetTempPath())).Path
 $project = 'intellilearn-auth-check-' + [guid]::NewGuid().ToString('N').Substring(0, 8)
@@ -15,7 +18,7 @@ $supabase = Join-Path $testRoot 'supabase'
 $names = @(
   'DO_NOT_TRACK', 'INTELLILEARN_TEST_PROJECT', 'INTELLILEARN_TEST_MAIL_URL',
   'NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
-  'SUPABASE_SECRET_KEY', 'INTELLILEARN_APP_ORIGIN', 'AUTH_RATE_LIMIT_SECRET'
+  'SUPABASE_SECRET_KEY', 'INTELLILEARN_APP_ORIGIN', 'AUTH_RATE_LIMIT_SECRET', 'INTELLILEARN_TEST_WORKDIR'
 )
 $previous = @{}
 foreach ($name in $names) { $previous[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
@@ -27,14 +30,16 @@ try {
   $null = New-Item -ItemType Directory -Path (Join-Path $supabase 'migrations') -Force
   $config = [System.IO.File]::ReadAllText((Join-Path $root 'supabase/config.jsonc'))
   $config = $config.Replace('"intellilearn-ai"', ('"' + $project + '"')).Replace('127.0.0.1:3000', "127.0.0.1:$AppPort")
-  if (-not $ProbeOnly) { $config = $config.Replace('"jwt_expiry": 3600', '"jwt_expiry": 120') }
+  if (-not ($ProbeOnly -or $Institution -or $Upgrade)) { $config = $config.Replace('"jwt_expiry": 3600', '"jwt_expiry": 120') }
   $offset = $ApiPort - 54321
   foreach ($port in @(54320, 54321, 54322, 54323, 54324, 54325, 54326, 54327, 54329, 8083)) {
     $config = [regex]::Replace($config, "(?<!\d)$port(?!\d)", [string]($port + $offset))
   }
   [System.IO.File]::WriteAllText((Join-Path $supabase 'config.jsonc'), $config, (New-Object System.Text.UTF8Encoding($false)))
   Copy-Item -LiteralPath 'supabase/templates' -Destination $supabase -Recurse
-  Get-ChildItem -LiteralPath 'supabase/migrations' -Filter '*.sql' | Copy-Item -Destination (Join-Path $supabase 'migrations')
+  $migrations = Get-ChildItem -LiteralPath 'supabase/migrations' -Filter '*.sql' | Sort-Object Name
+  if ($Upgrade) { $migrations = $migrations | Where-Object { $_.Name -lt '20261205172520_institutional_management.sql' } }
+  $migrations | Copy-Item -Destination (Join-Path $supabase 'migrations')
 
   $attempted = $true
   npx.cmd --no-install supabase start --workdir $testRoot --exclude realtime,storage-api,studio,edge-runtime,postgres-meta | Out-Null
@@ -65,6 +70,7 @@ try {
     throw 'Isolated local settings were missing or incorrect.'
   }
   $env:INTELLILEARN_TEST_PROJECT = $project
+  $env:INTELLILEARN_TEST_WORKDIR = $testRoot
   $env:INTELLILEARN_TEST_MAIL_URL = "http://127.0.0.1:$($ApiPort + 3)"
   $env:NEXT_PUBLIC_SUPABASE_URL = $settings.API_URL
   $env:NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = $settings.PUBLISHABLE_KEY
@@ -88,7 +94,15 @@ fs.writeFileSync(path, "// Generated from the local public schema by Supabase CL
 '@ | node
     if ($LASTEXITCODE -ne 0) { throw "Could not format local database types." }
   }
-  if (-not $ProbeOnly) {
+  if ($Upgrade) {
+    node --test tests/institutional/upgrade.mjs
+    if ($LASTEXITCODE -ne 0) { throw 'The isolated upgrade checks failed.' }
+  } elseif ($Institution) {
+    node --test tests/institutional/application.mjs
+    if ($LASTEXITCODE -ne 0) { throw 'The institutional application checks failed.' }
+    npx.cmd --no-install supabase db advisors --workdir $testRoot --level warn --fail-on warn
+    if ($LASTEXITCODE -ne 0) { throw 'The isolated database advisors reported an issue.' }
+  } elseif (-not $ProbeOnly) {
     node --test tests/authentication/application.mjs
     if ($LASTEXITCODE -ne 0) { throw 'The authentication application checks failed.' }
   }
@@ -97,6 +111,10 @@ fs.writeFileSync(path, "// Generated from the local public schema by Supabase CL
     if ($attempted) {
       npx.cmd --no-install supabase stop --workdir $testRoot --no-backup | Out-Null
       if ($LASTEXITCODE -ne 0) { throw "Could not stop isolated project $project." }
+      $containers = @(docker ps -aq --filter "name=$project")
+      $volumes = @(docker volume ls -q --filter "name=$project")
+      if ($LASTEXITCODE -ne 0 -or $containers.Count -or $volumes.Count) { throw "Resources remain for isolated project $project." }
+      Write-Output "Verified Docker resource cleanup for $project."
     }
     if (Test-Path -LiteralPath $testRoot -PathType Container) {
       $resolved = (Resolve-Path -LiteralPath $testRoot).Path

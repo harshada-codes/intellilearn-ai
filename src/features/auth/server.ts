@@ -40,7 +40,7 @@ export function appOrigin() {
   return origin;
 }
 
-function operatorClient() {
+export function operatorClient() {
   const { url } = localSupabaseConfig();
   const key = process.env.SUPABASE_SECRET_KEY;
   if (!key?.startsWith("sb_secret_")) throw new Error("Set a local Supabase secret key on the server.");

@@ -75,3 +75,19 @@ npm.cmd run build
 ~~~
 
 The authentication runner starts its own loopback stack, Mailpit and Next.js server, uses generated fixtures, and removes its disposable database volume. See the [testing strategy](docs/TESTING_STRATEGY.md) and [progress log](docs/PROGRESS.md) for test coverage and results.
+
+## Manage the institutional hierarchy
+
+Sign in as the Administrator and choose **Manage institution** from **Manage accounts**. Branches and Semesters show the fixed configuration. Use Academic sessions, Divisions, Subjects and Teacher assignments for verified institutional records. Each creation or correction asks for a short institutional source reference. A calendar or syllabus edition identifier is sufficient when it identifies the source. Leave out personal details and confidential documents.
+
+1. Add a current or upcoming session from the verified calendar. Check its name and dates before creating its first division, which locks those values. Sessions include their start and end dates and cannot overlap, including on a shared date.
+2. Add actual A or B divisions for the verified session, branch and semester. Add subjects with their verified code, name and syllabus reference. Use the same source checks for corrections to unused records.
+3. Add an allocation using a verified Teacher account and the matching division and subject. The assignment starts inactive. Use **Activate allocation** after confirming the timetable. One session may contain both semesters. Activate and deactivate allocations manually as teaching changes.
+4. In a separate Teacher session, open **My allocations** and verify the assigned subject and division appear. Deactivate the allocation and reload the Teacher page to verify it disappears. Subject archival becomes available after current and upcoming active allocations have been deactivated. Historical records stay available to the Administrator.
+
+Use genuine records for this walkthrough on the working database. Use the isolated runner for synthetic tests, including browser verification. The upgrade runner builds a separate stack at the previous schema version, creates test history, and verifies the additive migration preserves it. [Testing strategy](docs/TESTING_STRATEGY.md#institutional-hierarchy-verification)
+
+~~~powershell
+.\tests\authentication\run.ps1 -Institution
+.\tests\authentication\run.ps1 -Upgrade
+~~~
