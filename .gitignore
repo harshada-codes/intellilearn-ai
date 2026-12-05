@@ -16,3 +16,13 @@ supabase/.temp/
 supabase/.branches/
 
 *.log
+
+# Next.js and TypeScript generated files
+/next-env.d.ts
+*.tsbuildinfo
+
+# Local test output
+/coverage/
+
+# Private project reference
+/docs/reference/IntelliLearn_Report.pdf
