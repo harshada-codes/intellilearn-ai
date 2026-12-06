@@ -49,3 +49,19 @@ The FR-02 runners use unique disposable local projects and loopback ports. Run `
 Database writes should verify caller and live session, lock and recheck the relevant assignment, enrollment and other mutable parents in a consistent order, and commit the changed row and audit event atomically. Use unique indexes or exclusion constraints to arbitrate concurrent creation and revisions for corrections. Test overlap and retry handling under contention. Persist only the audit fields needed to reconstruct official values. Keep audit and credential values out of rendered pages, general logs and client assets.
 
 Record actual results for ESLint, TypeScript, the production build, integration and browser suites, clean replay and upgrade preservation, local Supabase security advisors, and credential scans of tracked sources, rendered responses and browser bundles. Regenerate local database types for changed schema or RPC signatures. Verify test servers stop and disposable Docker containers and volumes are removed. Report measured results and limitations in the progress log.
+
+## FR-16 dashboard verification
+
+Run `tests/authentication/run.ps1 -Academics -DashboardScreenshots` from the repository root. This replays the migrations in a uniquely named disposable loopback project. The screenshot option builds Next.js with the disposable project's loopback settings before the browser starts. The browser checks all five roles, reload and system theme behavior, drawer keyboard controls, 1,440/834/390/320 px layouts, axe rules, real attendance denominators and exact Administrator counts. The HTTP checks cover private HTML and RSC responses, direct role and suspended access, and unavailable reads. Screenshots are written to `.artifacts/fr-16` and use the disposable project fixtures.
+
+Rerun the database foundation, Auth, institutional application and the two migration upgrade suites. Run ESLint, TypeScript checking, production build and credential scans. Existing institutional and academic runners also run the local security advisors. [Implementation and verification results](PROGRESS.md)
+
+The completed FR-16 run used Chromium at the documented widths, isolated fixtures, keyboard interaction and axe. It checked successful reads, unavailable reads, exact counts and released attendance. Test evidence covers the selected WCAG rules in Chromium. A manual screen-reader pass and other browser engines remain open.
+
+The capture directory contains public entry screens (01-02), all five role overviews (03-07), dark mode (08), mobile, tablet and drawer views (09, 11-12), and institutional and academic management views (10, 13-16). The final test counts and cleanup are recorded in the [progress log](PROGRESS.md#fr-16-implementation-and-verification-on-2026-12-06).
+
+## FR-16 refinement verification
+
+The refinement reuses the isolated academic and dashboard screenshot runner. The current output is in `.artifacts/fr-16/refined` and the original captures remain in the parent directory. The browser coverage checks password visibility, submission and disabled state, immediate primary-action colors after theme changes, hover and focus styling, and modal drawer keyboard isolation and focus return. It compares the new dashboard values to the isolated published data and role-scoped counts.
+
+The refined academic/dashboard suite passed 9/9 with zero axe violations in the scanned Chromium views. A focused check verified the public and sign-in pages at mobile widths, including sign-in reflow at 320 CSS px and the pending and recovery button states. The 22 refined screenshots include those mobile samples. See the [refinement results](PROGRESS.md#fr-16-refinement-on-2026-12-06).

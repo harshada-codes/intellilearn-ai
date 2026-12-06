@@ -23,6 +23,7 @@ supabase/.branches/
 
 # Local test output
 /coverage/
+/.artifacts/fr-16/
 
 # Private project reference
 /docs/reference/IntelliLearn_Report.pdf

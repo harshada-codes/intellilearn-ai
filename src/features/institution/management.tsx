@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { Badge, Dialog, EmptyState, Notice, PageHeading, SectionTabs } from "@/components/ui/primitives";
 import { RecordPicker, SelectField, buttonStyle, fieldStyle, primaryStyle, type Option } from "./controls";
 import { sections, type AdminItem, type AdminAllocation, type Branch, type Division, type List, type ListQuery, type Section, type Semester, type SessionRecord, type Subject } from "./model";
 
@@ -90,23 +91,18 @@ export function Management({
 
   return (
     <>
-      <Link href="/account/administrator" prefetch={false} className="text-sm font-semibold text-indigo-800 hover:underline">Manage accounts</Link>
-      <h1 className="text-3xl font-semibold tracking-tight">Institutional management</h1>
-      <nav aria-label="Institutional sections" className="flex flex-wrap gap-2">
-        {sections.map(({ id, title }) => (
-          <Link key={id} href={base + "/" + id} prefetch={false} aria-current={id === section ? "page" : undefined}
-            className={id === section ? primaryStyle : buttonStyle}>{title}</Link>
-        ))}
-      </nav>
+      <PageHeading title="Institutional management" />
+      <SectionTabs label="Institutional sections" current={base + "/" + section}
+        items={sections.map(({ id, title }) => ({ href: base + "/" + id, label: title }))} />
       <section aria-labelledby="section-heading" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="section-heading" className="text-xl font-semibold">{current.title}</h2>
           {canCreate && <button type="button" className={primaryStyle}
             onClick={() => { setNotice(""); setEditor({ section, action: "create" }); }}>Add {sectionSingular[section]}</button>}
         </div>
-        {notice && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">{notice}</p>}
+        {notice && <Notice tone="success">{notice}</Notice>}
         <form aria-label="Filter records" action={base + "/" + section} onSubmit={filter}
-          className="grid items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-3">
+          className="grid items-start gap-3 rounded-xl border border-line bg-surface p-4 sm:grid-cols-2 lg:grid-cols-3">
           <label className="space-y-1 text-sm font-medium">
             <span>{current.search}</span>
             <input className={fieldStyle} name="q" type="search" maxLength={100} defaultValue={query.q} />
@@ -120,22 +116,20 @@ export function Management({
           {statusOptions && <SelectField name="status" label="Status" choices={statusOptions} initial={query.status} />}
           <div className="flex flex-wrap gap-3 self-end">
             <button className={buttonStyle} type="submit">Apply filters</button>
-            <Link className="self-center text-sm font-semibold text-indigo-800 hover:underline" href={base + "/" + section} prefetch={false}>Clear filters</Link>
+            <Link className="self-center text-sm font-semibold text-link hover:underline" href={base + "/" + section} prefetch={false}>Clear filters</Link>
           </div>
         </form>
         {results.items.length === 0 && (
-          <p className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-700">
-            {Object.entries(query).some(([key, value]) => key !== "offset" && value) ? "No records match these filters." : "No records are available."}
-          </p>
+          <EmptyState>{Object.entries(query).some(([key, value]) => key !== "offset" && value) ? "No records match these filters." : "No records are available."}</EmptyState>
         )}
         <ul className="grid gap-3">
           {results.items.map((record) => (
-            <li key={record.id} className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4">
+            <li key={record.id} className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-line bg-surface p-4">
               <div className="min-w-0 space-y-1 break-words text-sm">
                 <p className="font-semibold">{title(record)}</p>
-                {description(record) && <p className="text-slate-700">{description(record)}</p>}
-                {statusText(record) && <p className="capitalize text-slate-600">{statusText(record)}</p>}
-                {"sourceReference" in record && record.sourceReference && <p className="text-slate-600">Source · {record.sourceReference}</p>}
+                {description(record) && <p className="text-muted">{description(record)}</p>}
+                {statusText(record) && <Badge tone={["Current", "Available", "Active"].includes(statusText(record)) ? "success" : "neutral"}>{statusText(record)}</Badge>}
+                {"sourceReference" in record && record.sourceReference && <p className="text-muted">Source · {record.sourceReference}</p>}
               </div>
               <div className="flex flex-wrap gap-2">
                 {canCreate && "canCorrect" in record && record.canCorrect &&
@@ -223,12 +217,12 @@ function EditDialog({
   const existingBranch = record && "branch" in record ? record.branch.id : undefined;
   const existingSemester = record && "semester" in record ? record.semester.id : undefined;
   return (
-    <dialog ref={modal} aria-labelledby="institution-dialog-title"
-      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl overflow-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-xl backdrop:bg-slate-950/50 sm:p-7"
+    <Dialog ref={modal} aria-labelledby="institution-dialog-title"
+      className="w-full p-4 sm:p-6"
       onClose={close} onCancel={(event) => { if (saving) event.preventDefault(); }}>
       <form onSubmit={submit} aria-busy={saving} className="space-y-4">
         <h3 id="institution-dialog-title" className="text-xl font-semibold">{label}</h3>
-        {record && <p className="break-words text-sm text-slate-700">{title(record)} {description(record) && "· " + description(record)}</p>}
+        {record && <p className="break-words text-sm text-muted">{title(record)} {description(record) && "· " + description(record)}</p>}
         <fieldset disabled={saving} className="space-y-4">
           {!transition && section === "sessions" && (
             <>
@@ -277,15 +271,15 @@ function EditDialog({
           {source && (
             <>
               <TextInput name="sourceReference" label="Institutional source reference" initial={record?.sourceReference ?? undefined} />
-              <p className="text-xs text-slate-600">Enter a short reference to the authorized record, calendar, syllabus or timetable. Leave out personal and confidential details.</p>
+              <p className="text-xs text-muted">Enter a short reference to the authorized record, calendar, syllabus or timetable. Leave out personal and confidential details.</p>
               <label className="flex gap-2 text-sm font-medium">
-                <input type="checkbox" name="verified" required className="mt-1 accent-indigo-700" />
+                <input type="checkbox" name="verified" required className="mt-1 accent-primary" />
                 <span>I verified these details against the authorized institutional source.</span>
               </label>
             </>
           )}
         </fieldset>
-        {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-900">{error}</p>}
+        {error && <p role="alert" className="rounded-lg bg-danger-bg p-3 text-sm text-danger">{error}</p>}
         <div className="flex flex-wrap justify-end gap-3">
           <button className={buttonStyle} type="button" disabled={saving} onClick={() => modal.current?.close()}>Cancel</button>
           <button className={primaryStyle} type="submit" disabled={saving || (section === "assignments" && action === "create" && !allocationScopeReady)}>
@@ -293,7 +287,7 @@ function EditDialog({
           </button>
         </div>
       </form>
-    </dialog>
+    </Dialog>
   );
 }
 

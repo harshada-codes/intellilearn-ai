@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PageHeading } from "@/components/ui/primitives";
 import { buttonStyle } from "@/features/institution/controls";
 import { AcademicForm, AcademicPicker, CollectionView, Disclosure, Field, formValues, muted, panel, placementLabel, value } from "./controls";
 import { ManagePlacements, PlacementPicker } from "./enrollment";
@@ -66,7 +67,7 @@ function ManageAssessments({ revision, onSaved }: { revision: number; onSaved: (
         </AcademicForm>
       </Disclosure>}
       <CollectionView role={role} resource="assessments" scope={scope} revision={revision} empty="No assessments are defined for this division.">
-        {(rows) => <ul className="space-y-3">{rows.map((row) => <li key={value(row, "id")} className="space-y-2 rounded-lg border border-slate-200 p-3">
+        {(rows) => <ul className="space-y-3">{rows.map((row) => <li key={value(row, "id")} className="space-y-2 rounded-lg border border-line p-3">
           <p className="font-semibold">{row.code} · {assessmentLabel(row)}</p>
           <p className={muted}>{row.assessment_key} · {row.voided_at ? "Voided" : row.unused ? "Unused" : "Referenced by academic marks"}</p>
           {row.unused && !row.voided_at && <>
@@ -92,7 +93,7 @@ export function AdministratorAcademics() {
   const [revision, setRevision] = useState(0);
   const onSaved = () => setRevision((current) => current + 1);
   return <>
-    <h1 className="text-3xl font-semibold tracking-tight">Manage student academics</h1>
+    <PageHeading title="Manage student academics" />
     <nav className="flex flex-wrap gap-2" aria-label="Academic administration">
       <button type="button" className={buttonStyle} aria-pressed={section === "students"} onClick={() => setSection("students")}>Students and enrollments</button>
       <button type="button" className={buttonStyle} aria-pressed={section === "assessments"} onClick={() => setSection("assessments")}>Assessments</button>

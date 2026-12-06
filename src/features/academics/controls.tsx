@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { buttonStyle, fieldStyle, primaryStyle } from "@/features/institution/controls";
+import { EmptyState, FormField, Notice, Skeleton, buttonClass as buttonStyle, fieldClass as fieldStyle,
+  primaryButtonClass as primaryStyle } from "@/components/ui/primitives";
 import { academicPath, type AcademicAction, type AcademicList, type AcademicResource, type AcademicRole, type AcademicRow } from "./model";
 
-export const panel = "space-y-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5";
-export const muted = "text-sm text-slate-700";
+export const panel = "ui-card space-y-3";
+export const muted = "text-sm text-muted";
 
 export function value(row: AcademicRow, key: string) {
   return String(row[key] ?? "");
@@ -44,8 +45,8 @@ function useAcademicData<T>(role: AcademicRole, resource: AcademicResource, scop
 }
 
 function Feedback({ waiting, error, retry }: { waiting: boolean; error?: string; retry: () => void }) {
-  if (waiting) return <p role="status" className={muted}>Loading academic information…</p>;
-  if (error) return <p role="alert" className="text-sm text-red-800">{error} <button type="button" className="font-semibold underline" onClick={retry}>Retry</button></p>;
+  if (waiting) return <Skeleton label="Loading academic information…" />;
+  if (error) return <Notice tone="danger">{error} <button type="button" className="font-semibold underline" onClick={retry}>Retry</button></Notice>;
   return null;
 }
 
@@ -70,18 +71,18 @@ export function CollectionView({ role, resource, scope, revision, empty, childre
   const { result, retry } = useAcademicData<AcademicList>(role, resource, scope, revision, offset);
   return <div className="space-y-3">
     <Feedback waiting={!result} error={result?.error} retry={retry} />
-    {result?.data?.items.length ? children(result.data.items) : result?.data && <p className={muted}>{empty}</p>}
+    {result?.data?.items.length ? children(result.data.items) : result?.data && <EmptyState>{empty}</EmptyState>}
     <PageButtons offset={offset} next={result?.data?.nextOffset} onChange={setOffset} />
   </div>;
 }
 
-export function AcademicPicker({ role, resource, scope, revision, label, name, describe, search = false, allowed, onSelect }: Collection & {
+export function AcademicPicker({ role, resource, scope, revision, label, name, describe, search = false, allowed, initial, onSelect }: Collection & {
   label: string; name?: string; describe: (row: AcademicRow) => string; search?: boolean;
-  allowed?: (row: AcademicRow) => boolean; onSelect?: (row?: AcademicRow) => void;
+  allowed?: (row: AcademicRow) => boolean; initial?: AcademicRow; onSelect?: (row?: AcademicRow) => void;
 }) {
   const [offset, setOffset] = useState(0);
   const [q, setQuery] = useState("");
-  const [selection, setSelection] = useState<AcademicRow>();
+  const [selection, setSelection] = useState<AcademicRow | undefined>(initial);
   const { result, retry } = useAcademicData<AcademicList>(role, resource, scope, revision, offset, q.trim());
   const options = result?.data?.items.filter((row) => allowed?.(row) ?? true) ?? [];
   if (selection && !options.some((row) => row.id === selection.id)) options.unshift(selection);
@@ -113,12 +114,11 @@ export function AcademicPicker({ role, resource, scope, revision, label, name, d
 export function Field({ name, label, initial, type = "text", required = true, maxLength = 200 }: {
   name: string; label: string; initial?: string; type?: string; required?: boolean; maxLength?: number;
 }) {
-  return <label className="block space-y-1 text-sm font-medium">
-    <span>{label}</span>
+  return <FormField label={label}>
     <input className={fieldStyle} name={name} type={type} required={required} defaultValue={initial}
       min={type === "number" ? 0 : undefined} max={type === "number" ? 2147483647 : undefined}
       maxLength={maxLength} autoComplete="off" />
-  </label>;
+  </FormField>;
 }
 
 export function Select({ name, label, initial, options }: {
@@ -185,13 +185,13 @@ export function AcademicForm({ role, action, label, toBody, onSaved, children, o
       </>}
       <button className={primaryStyle} type="submit">{pending ? "Saving…" : label}</button>
     </fieldset>
-    {notice && <p role={notice.error ? "alert" : "status"} className={notice.error ? "text-sm text-red-800" : "text-sm text-emerald-800"}>{notice.message}</p>}
+    {notice && <Notice tone={notice.error ? "danger" : "success"}>{notice.message}</Notice>}
   </form>;
 }
 
 export function Disclosure({ label, children }: { label: string; children: ReactNode }) {
-  return <details className="rounded-lg border border-slate-200 px-3 py-2">
-    <summary className="cursor-pointer text-sm font-semibold text-indigo-950">{label}</summary>
+  return <details className="rounded-lg border border-line px-3 py-2">
+    <summary className="cursor-pointer text-sm font-semibold text-ink">{label}</summary>
     <div className="pt-3">{children}</div>
   </details>;
 }

@@ -1,7 +1,7 @@
 
 # IntelliLearn AI
 
-Personalized Learning and Performance Prediction Platform. The Phase I report is the requirements authority for this rebuild. The application includes the nine-table foundation and local email/password authentication and account management for the five roles.
+Personalized Learning and Performance Prediction Platform. The Phase I report is the requirements authority for this rebuild. The application includes local email/password authentication, five role dashboards, institutional management and verified academic records.
 
 ## Run locally on Windows
 
@@ -118,3 +118,21 @@ Run the isolated academic and upgrade verification suites from the repository ro
 ~~~
 
 [Schema and lifecycle](docs/DATABASE_SCHEMA.md#fr-02-student-academic-profile) · [Permissions](docs/ROLE_PERMISSIONS.md#fr-02-permissions) · [APIs and views](docs/API_CONTRACTS.md#fr-02-api-contracts) · [Approval decisions](docs/DECISION_LOG.md#fr-02-approval-and-implementation) · [Verification](docs/TESTING_STRATEGY.md#fr-02-verification)
+
+## FR-16 role dashboards
+
+Sign in to open the overview for your assigned role. The Student overview summarizes verified enrollment and released academic records. Teachers can preview a roster from a current allocation and open the matching academic records. Administrators can see pending account profiles, the current academic session and draft records. Placement Officers and Recruiters have access to their account workspace, appearance and sign-out.
+
+Administrator account management is at `/account/administrator/accounts`. Existing links to the Administrator overview stay valid, and legacy account pagination and status links redirect to the account management route.
+
+Run the academic and dashboard browser suite against disposable local records. The optional screenshot flag writes the refined review images to `.artifacts/fr-16/refined`.
+
+```powershell
+.\tests\authentication\run.ps1 -Academics -DashboardScreenshots
+```
+
+[Design and route details](docs/ROLE_BASED_DASHBOARDS_PROPOSAL.md) · [Verification](docs/TESTING_STRATEGY.md#fr-16-dashboard-verification)
+
+The review captures cover the public and sign-in pages, all five role dashboards, dark mode, tablet and mobile navigation, and academic and institutional management. See the [FR-16 verification results](docs/PROGRESS.md#fr-16-implementation-and-verification-on-2026-12-06).
+
+The FR-16 refinement adds an introductory landing page, password visibility, compact academic and operational summaries, and desktop tables for account and Teacher record management. Review the [refinement results](docs/PROGRESS.md#fr-16-refinement-on-2026-12-06) and captures in `.artifacts/fr-16/refined`.

@@ -53,6 +53,7 @@ export async function requireAcademicPage(role: AcademicRole) {
   const { identity, context } = await pageIdentityContext();
   if (!identity || !context?.role) redirect(destination(context));
   if (context.role !== role) redirect("/account/unauthorized");
+  return identity;
 }
 
 export async function readAcademics(identity: Identity, query: ReturnType<typeof readAcademicQuery>): Promise<AcademicList | AcademicRow> {

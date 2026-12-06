@@ -5,6 +5,7 @@ param(
   [switch]$Institution,
   [switch]$Upgrade,
   [switch]$Academics,
+  [switch]$DashboardScreenshots,
   [switch]$AcademicUpgrade,
   [ValidateRange(55001, 55990)][int]$ApiPort = 55621,
   [ValidateRange(3100, 3999)][int]$AppPort = 3180
@@ -15,13 +16,14 @@ if (($Upgrade -or $AcademicUpgrade) -and ($ProbeOnly -or $Institution -or $Gener
   throw 'Run the isolated upgrade check on its own.'
 }
 if ($Academics -and ($Institution -or $ProbeOnly)) { throw 'Run the academic application check on its own.' }
+if ($DashboardScreenshots -and -not $Academics) { throw 'Dashboard screenshots require the isolated academic application suite.' }
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
 $tempRoot = (Resolve-Path -LiteralPath ([System.IO.Path]::GetTempPath())).Path
 $project = 'intellilearn-auth-check-' + [guid]::NewGuid().ToString('N').Substring(0, 8)
 $testRoot = Join-Path $tempRoot $project
 $supabase = Join-Path $testRoot 'supabase'
 $names = @(
-  'DO_NOT_TRACK', 'INTELLILEARN_TEST_PROJECT', 'INTELLILEARN_TEST_MAIL_URL',
+  'DO_NOT_TRACK', 'INTELLILEARN_TEST_PROJECT', 'INTELLILEARN_TEST_MAIL_URL', 'INTELLILEARN_TEST_SCREENSHOTS', 'INTELLILEARN_TEST_PRODUCTION',
   'NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
   'SUPABASE_SECRET_KEY', 'INTELLILEARN_APP_ORIGIN', 'AUTH_RATE_LIMIT_SECRET', 'INTELLILEARN_TEST_WORKDIR'
 )
@@ -77,6 +79,10 @@ try {
   }
   $env:INTELLILEARN_TEST_PROJECT = $project
   $env:INTELLILEARN_TEST_WORKDIR = $testRoot
+  if ($DashboardScreenshots) {
+    $env:INTELLILEARN_TEST_PRODUCTION = '1'
+    $env:INTELLILEARN_TEST_SCREENSHOTS = Join-Path $root '.artifacts/fr-16/refined'
+  }
   $env:INTELLILEARN_TEST_MAIL_URL = "http://127.0.0.1:$($ApiPort + 3)"
   $env:NEXT_PUBLIC_SUPABASE_URL = $settings.API_URL
   $env:NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = $settings.PUBLISHABLE_KEY

@@ -97,3 +97,30 @@ To repeat the isolated checks with Docker Desktop and the pinned CLI available, 
 - ESLint, TypeScript checking and the production build passed. The source and production asset credential scan passed, and browser verification scanned academic HTML and loaded client scripts against the isolated server key. Each disposable runner verified that its Docker containers and database volumes were removed.
 - Applied only migration `20261205182400` to the working loopback database after a dry run. The before-and-after comparison preserved prior account, institutional and audit records and one confirmed active Administrator. All seven academic tables were empty after migration. Working-stack security advisors reported no warning- or error-level issues.
 - Distinct verified sitting identifiers preserve separate reassessment attempts. Institutional retake combination rules, historical backfill and correction of used assessment definitions remain deferred. Derived percentages are display values. [Manual verification](../README.md#fr-02-student-academic-profile) ? [Remaining analytical inputs](DATABASE_SCHEMA.md#machine-learning-readiness)
+
+## FR-16 Phase A review on 2026-12-06
+
+- Reviewed the Phase I report, project plans, existing routes, UI, permissions, migrations and regression coverage. Documented the design system, five role wireframes, navigation, genuine data sources and verification plan. [FR-16 design proposal](ROLE_BASED_DASHBOARDS_PROPOSAL.md)
+- Phase A is a documentation checkpoint awaiting developer approval. Application, dependency and database changes and runtime verification belong to subsequent phases.
+
+## FR-16 implementation and verification on 2026-12-06
+
+- Implemented five role overviews, shared responsive navigation, persisted Light/Dark/System appearance and the approved design tokens. The Administrator overview and separate account management screen support legacy pagination and confirmation URLs. The Student attendance table and comparison use released counts and the original denominators. Placement Officer and Recruiter use their authorized account information.
+- FR-16 uses the existing Supabase migrations, RLS policies, authorization and publication rules. Test data was confined to disposable loopback stacks.
+- The database foundation suite passed 32/32, and the institutional and academic upgrade suites each passed 1/1 on this branch. The FR-16 changes introduced no database objects. The resumed review located and removed six unused Docker volumes and two temporary directories confirmed to belong to older disposable tests.
+- The FR-01 application suite passed 13/13, including genuine session expiry and refresh, login and registration, approval, recovery, sign-out and same-session suspension.
+- Captured and reviewed 16 PNGs from the isolated production build in .artifacts/fr-16. Browser checks reached all five roles, the attendance totals, legacy Administrator URL, tablet and mobile layout, keyboard drawer and theme persistence.
+
+- The final isolated FR-02 and FR-16 run passed 9/9, including all five dashboards, HTML and RSC no-store and credential checks, direct role denials, suspended access, loading and unavailable data, released attendance and draft counts, and legacy Administrator URL compatibility. Chromium verified keyboard drawer controls, theme persistence, desktop, tablet and mobile layout and 320 px reflow. Axe returned zero violations for the scanned views.
+- The institutional suite passed 8/8, including the mobile browser workflow and Administrator-to-Teacher checks. The Auth provider passed 1/1. Institutional and academic disposable stack security advisors each reported no issues.
+- ESLint, TypeScript checking, the production build and the source and client credential scans passed. The isolated runner uses a production build for screenshots and direct loopback HTTP requests for integration fixtures after repeated development fixture connection resets.
+- Verification used headless Chromium and axe. Additional browser engines and a manual screen-reader pass were outside the completed verification. Placement Officer and Recruiter provide account access until their workflows are implemented.
+- Final cleanup found zero disposable containers, volumes, application or browser processes, and temporary project directories. The tests used separate loopback ports and project names and preserved the working database and genuine Administrator account.
+
+## FR-16 refinement on 2026-12-06
+
+- Refined the brand mark, landing page, authentication layouts and workspace headings with the approved indigo and teal tokens and Geist. The landing page describes active workflows and the planned AI-powered learning and performance prediction vision. Auth inputs now offer keyboard-accessible password visibility.
+- Added Student summary metrics for official grades, registered subjects and released attendance. Teacher roster and review counts are scoped to one allocation. Administrator account and draft totals use existing authorized reads. The approval count is shown when the pending list is complete within the first page and otherwise links to account review. Account and Teacher records use desktop tables and responsive cards with existing safeguards.
+- Removed button color interpolation across theme changes. Chromium verified immediate normal, hover and focus colors, keyboard and modal drawer behavior, password visibility, submission and disabled styling, and mobile reflow. The isolated academic and dashboard suite passed 9/9, with zero axe violations in the scanned views. Local database advisors found no issues.
+- Captured 22 images in .artifacts/fr-16/refined, including the public and authentication screens, five dashboards, mobile and tablet views and management screens. The original captures are in the parent folder.
+- The FR-01 provider and application suites passed 1/1 and 13/13, including account verification, recovery, approval, suspension, sign-out and session refresh. ESLint, TypeScript, the production build, and source, rendered HTML/RSC and client credential checks passed.

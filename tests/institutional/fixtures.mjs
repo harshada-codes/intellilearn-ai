@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
+import { request as httpRequest } from "node:http";
+import { Buffer } from "node:buffer";
 import process from "node:process";
 import { setTimeout } from "node:timers/promises";
 import { account, api, client, codeFor, origin, secret, sql } from "../authentication/fixtures.mjs";
 
-const { fetch, URL } = globalThis;
+const { fetch, URL, Headers, Response } = globalThis;
 
 export class BrowserSession {
   cookies = new Map();
@@ -15,8 +17,28 @@ export class BrowserSession {
       headers.Origin = requestOrigin;
       headers["Content-Type"] = "application/json";
     }
-    const response = await fetch(origin + path, {
-      headers, method, redirect: "manual", body: body ? JSON.stringify(body) : undefined,
+    const payload = body ? JSON.stringify(body) : "";
+    if (payload) headers["Content-Length"] = Buffer.byteLength(payload);
+    const response = await new Promise((resolve, reject) => {
+      const request = httpRequest(origin + path, { method, headers, agent: false }, (incoming) => {
+        const chunks = [];
+        incoming.on("data", (chunk) => chunks.push(chunk));
+        incoming.on("error", reject);
+        incoming.on("end", () => {
+          const responseHeaders = new Headers();
+          for (let i = 0; i < incoming.rawHeaders.length; i += 2) {
+            responseHeaders.append(incoming.rawHeaders[i], incoming.rawHeaders[i + 1]);
+          }
+          resolve(new Response(chunks.length ? Buffer.concat(chunks) : null, {
+            status: incoming.statusCode, headers: responseHeaders,
+          }));
+        });
+      });
+      request.on("error", reject);
+      request.setTimeout(30_000, () => request.destroy(new Error("Isolated request timed out.")));
+      request.end(payload);
+    }).catch((cause) => {
+      throw new Error(method + " " + path.split("?")[0] + " failed to reach the isolated application.", { cause });
     });
     for (const cookie of response.headers.getSetCookie()) {
       const [pair] = cookie.split(";");
@@ -92,12 +114,25 @@ export function localDate() {
 }
 
 export async function startApplication(t) {
-  const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev", "--hostname", "127.0.0.1", "--port", new URL(origin).port], {
+  const mode = process.env.INTELLILEARN_TEST_PRODUCTION === "1" ? "start" : "dev";
+  if (mode === "start") {
+    const build = spawnSync(process.execPath, ["node_modules/next/dist/bin/next", "build"], {
+      windowsHide: true, encoding: "utf8", timeout: 90_000,
+    });
+    assert.equal(build.status, 0, "Isolated production build failed: " + build.stderr);
+  }
+  const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", mode, "--hostname", "127.0.0.1", "--port", new URL(origin).port], {
     windowsHide: true, stdio: ["ignore", "pipe", "pipe"],
   });
-  server.stdout.resume();
-  server.stderr.resume();
+  let diagnostic = "";
+  for (const stream of [server.stdout, server.stderr]) {
+    stream.on("data", (chunk) => { diagnostic = (diagnostic + chunk).slice(-6000); });
+  }
+  server.once("exit", (code) => {
+    if (code) t.diagnostic("Isolated Next.js exited with code " + code + ".\n" + diagnostic);
+  });
   t.after(() => {
+    if (process.env.INTELLILEARN_TEST_SERVER_LOG === "1") t.diagnostic(diagnostic);
     if (server.exitCode === null) spawnSync("taskkill", ["/PID", String(server.pid), "/T", "/F"], { windowsHide: true });
   });
   for (let index = 0; index < 80 && server.exitCode === null; index++) {

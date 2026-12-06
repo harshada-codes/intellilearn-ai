@@ -2,6 +2,8 @@
 
 import { AcademicForm, CollectionView, Disclosure, Field, Select, formValues, muted, panel, value } from "./controls";
 import type { AcademicAction, AcademicRole, AcademicRow } from "./model";
+import { attendanceDescription, markDescription } from "./presentation";
+import { Badge, ResponsiveTable } from "@/components/ui/primitives";
 
 const observations = [["scored", "Scored"], ["absent", "Absent"], ["unavailable", "Marks unavailable"]] as const;
 
@@ -42,23 +44,6 @@ function ResultFields({ row = {} }: { row?: AcademicRow }) {
 }
 
 const resultValues = (form: FormData) => formValues(form, "publishedOn", "resultCode", "cgpa", "cgpaScaleMax", "sgpa", "sgpaScaleMax");
-
-function percent(numerator: unknown, denominator: unknown) {
-  const total = Number(denominator);
-  return total > 0 ? new Intl.NumberFormat("en", { maximumFractionDigits: 2 }).format(100 * Number(numerator) / total) + "%" : null;
-}
-
-function markDescription(row: AcademicRow) {
-  if (row.observation === "scored") return row.obtained_marks + " / " + row.maximum_marks + " · " + percent(row.obtained_marks, row.maximum_marks);
-  if (row.observation === "absent") return "Absent";
-  if (row.observation === "unavailable") return "Marks unavailable";
-  return "No released observation";
-}
-
-function attendanceDescription(row: AcademicRow) {
-  if (Number(row.total_sessions) === 0) return "0 / 0 · No sessions expected";
-  return row.attended_sessions + " / " + row.total_sessions + " sessions · " + percent(row.attended_sessions, row.total_sessions);
-}
 
 const labels = { marks: "Marks", attendance: "Attendance", results: "Official results" } as const;
 type RecordKind = keyof typeof labels;
@@ -128,12 +113,21 @@ export function AcademicRecords({ role, kind, scope, revision, onSaved }: {
         <li key={value(row, "id")} className={muted}>{row.code} · {attendanceDescription(row)}</li>)}</ul>}
     </CollectionView>}
     <CollectionView key={scope + kind} role={role} resource={kind} scope={scope} revision={revision} empty="No records are available.">
-      {(rows) => <ul className="space-y-3">{rows.map((row) => <li key={value(row, "id") || value(row, "assessment_id")}
-        className="space-y-2 rounded-lg border border-slate-200 p-3">
+      {(rows) => role === "teacher" ? <ResponsiveTable caption={labels[kind]} headings={["Record", "Student and status", "Actions"]}>
+        {rows.map((row) => <tr key={value(row, "id")} role="row">
+          <td role="cell" className="space-y-1"><RecordDescription kind={kind} row={row} /></td>
+          <td role="cell" className="space-y-1">
+            <p className="font-medium">{row.student_name}</p>
+            <Badge tone={row.released_at ? "success" : "attention"}>{row.released_at ? "Released" : "Awaiting review"}</Badge>
+          </td>
+          <td role="cell">{row.can_correct && <RecordActions role={role} kind={kind} row={row} scope={scope} onSaved={onSaved} />}</td>
+        </tr>)}
+      </ResponsiveTable> : <ul className="space-y-3">{rows.map((row) => <li key={value(row, "id") || value(row, "assessment_id")}
+        className="space-y-2 rounded-lg border border-line p-3">
         <RecordDescription kind={kind} row={row} />
         {row.student_name && <p className={muted}>{row.student_name}</p>}
         {role !== "student" && <>
-          <p className={muted}>{row.voided_at ? "Voided" : row.released_at ? "Released" : "Awaiting review"}</p>
+          <Badge tone={row.voided_at ? "neutral" : row.released_at ? "success" : "attention"}>{row.voided_at ? "Voided" : row.released_at ? "Released" : "Awaiting review"}</Badge>
           {!row.voided_at && <RecordActions role={role} kind={kind} row={row} scope={scope} onSaved={onSaved} />}
         </>}
       </li>)}</ul>}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PageHeading } from "@/components/ui/primitives";
 import { fieldStyle } from "@/features/institution/controls";
 import { AcademicForm, AcademicProfile, CollectionView, Disclosure, Field, muted, panel, value } from "./controls";
 import { EnrollmentDetails, EnrollmentSummary } from "./enrollment";
@@ -14,7 +15,7 @@ export function StudentAcademics() {
   const [selected, setSelected] = useState("");
   const onSaved = () => setRevision((current) => current + 1);
   return <>
-    <h1 className="text-3xl font-semibold tracking-tight">Academic profile</h1>
+    <PageHeading title="Academic profile" />
     <AcademicProfile revision={revision}>{(profile) => <>
       <section className={panel}>
         <h2 className="text-lg font-semibold">Personal information</h2>
@@ -57,9 +58,9 @@ export function StudentAcademics() {
         {profile.enrollment_number ? <p className={muted}>Institutional enrollment number · {profile.enrollment_number}</p>
           : <p className={muted}>Your verified academic profile is unavailable.</p>}
         <CollectionView role={role} resource="enrollments" revision={revision} empty="No verified enrollment is available.">
-          {(rows) => <ul className="space-y-3">{rows.map((row) => <li key={value(row, "id")} className="space-y-2 rounded-lg border border-slate-200 p-3">
+          {(rows) => <ul className="space-y-3">{rows.map((row) => <li key={value(row, "id")} className="space-y-2 rounded-lg border border-line p-3">
             <EnrollmentSummary row={row} />
-            <button type="button" className="text-sm font-semibold text-indigo-800 underline"
+            <button type="button" className="text-sm font-semibold text-link underline"
               aria-expanded={selected === row.id} onClick={() => setSelected(selected === row.id ? "" : value(row, "id"))}>
               {selected === row.id ? "Hide academic records" : "View academic records"}
             </button>

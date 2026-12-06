@@ -78,3 +78,18 @@ Institutional source confirmation determines the validation of identifiers, atte
 - **Approved.** Require Administrator verification and release before Student visibility. An eligible Teacher may enter and correct their own observations. Correction of a released observation withdraws its current publication pending a new release. Authorized voids preserve the row. Audit successful official writes and use atomic revisions and idempotent request IDs.
 - **Implemented decisions.** Resolve the first recorder from the retained assignment. Store releases and voids as timestamps and keep actors, necessary prior values and correction reasons in the existing private audit table. Keep the audit trail and self-reported fields outside general academic read access. An assessment's stable sitting identifier represents basic retake separation. Retake equivalence, merged grades, imported historic enrollments or observations, institutional weights and large-scale data import remain outside FR-02.
 - **Open for future work.** Confirm institutional data before use, including applicable identifiers, course and elective sources, grade scales, outcome codes and any retention policy. Obtain separate approval for repair of a referenced assessment definition, historical backfill, broader historical Teacher access, disclosures and future ML data access. [Implemented schema](DATABASE_SCHEMA.md#fr-02-student-academic-profile) · [Access rules](ROLE_PERMISSIONS.md#fr-02-permissions) · [API contracts](API_CONTRACTS.md#fr-02-api-contracts) · [Test strategy](TESTING_STRATEGY.md#fr-02-verification)
+
+## FR-16 Phase A proposal on 2026-12-06
+
+Developer review is pending for the design tokens and theme scope, shared workspace navigation and Administrator account-route compatibility, the five role layouts and authorized data summaries, and the proposed icon, font and accessibility dependencies. The proposal uses the approved FR-01 and FR-02 data and permissions. [FR-16 design proposal](ROLE_BASED_DASHBOARDS_PROPOSAL.md#developer-approval)
+
+## FR-16 approval on 2026-12-06
+
+- Approved the Geist wordmark and original brand mark, semantic slate, indigo and teal palette, 4 px spacing, Light/Dark/System appearance and responsive workspace chrome.
+- Approved the five role overviews, a dedicated Administrator accounts route with legacy query compatibility, and the existing authorization, role routing and record workflows. Student attendance uses released counts and visible denominators. Administrator summaries use RLS-scoped counts and the verified academic session. Placement Officer and Recruiter views use their own account data.
+- Approved Lucide React and development-only axe-core pinned in the npm lockfile. The locally bundled Geist Sans 1.9.2 variable WOFF2 retains its SIL Open Font License.
+- Approved isolated verification and screenshot capture for all five roles, public entry, themes and representative academic and institutional workflows. Prediction, weak-area detection, AI and recruitment and placement operations remain deferred. [Design proposal](ROLE_BASED_DASHBOARDS_PROPOSAL.md)
+
+## FR-16 visual refinement on 2026-12-06
+
+The developer accepted the FR-16 functional implementation and requested a focused brand, layout and dashboard refinement. The existing themes, tokens, permission boundaries and workflows remain the basis for the refinement. Student summary attendance divides total released attended sessions by total released expected sessions within the current enrollment. Teacher roster and review metrics describe one selected allocation. Approval readiness uses the existing account review data when its pending list can be verified as complete. [FR-16 verification](PROGRESS.md)
