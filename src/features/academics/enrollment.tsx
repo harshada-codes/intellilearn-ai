@@ -49,7 +49,7 @@ function PlacementChange({ row, mode, revision, onSaved }: {
       <input type="checkbox" checked={replace} onChange={(event) => setReplace(event.target.checked)} />
       {close ? "Create successor starting on the transition date" : "Create a verified replacement placement"}
     </label>
-    {replace && <div className="space-y-3 rounded-lg bg-slate-50 p-3">
+    {replace && <div className="space-y-3 rounded-lg bg-canvas p-3">
       {!close && <>
         <AcademicPicker role="administrator" resource="students" revision={revision} label="Replacement student"
           name="successorStudent" describe={rosterLabel} search />
@@ -123,9 +123,9 @@ export function ManagePlacements({ student, revision, onSaved }: {
         </AcademicForm>
       </Disclosure>
       <CollectionView role="administrator" resource="enrollments" scope={student} revision={revision} empty="This Student has no placements.">
-        {(rows) => <ul className="space-y-3">{rows.map((row) => <li key={value(row, "id")} className="space-y-2 rounded-lg border border-slate-200 p-3">
+        {(rows) => <ul className="space-y-3">{rows.map((row) => <li key={value(row, "id")} className="space-y-2 rounded-lg border border-line p-3">
           <EnrollmentSummary row={row} />
-          <button type="button" className="text-sm font-semibold text-indigo-800 underline"
+          <button type="button" className="text-sm font-semibold text-link underline"
             aria-expanded={selected === row.id} onClick={() => setSelected(selected === row.id ? "" : value(row, "id"))}>
             {selected === row.id ? "Hide academic records" : "View academic records"}
           </button>

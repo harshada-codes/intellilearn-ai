@@ -3,9 +3,11 @@
 import { useEffect, useState } from "react";
 import type { AdminItem, AdminList, List } from "./model";
 
-export const fieldStyle = "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700";
-export const buttonStyle = "rounded-lg bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 disabled:opacity-55";
-export const primaryStyle = buttonStyle + " bg-indigo-700 text-white hover:bg-indigo-800";
+import { buttonClass, fieldClass, primaryButtonClass } from "@/components/ui/primitives";
+
+export const fieldStyle = fieldClass;
+export const buttonStyle = buttonClass;
+export const primaryStyle = primaryButtonClass;
 
 export type Option = { id: string; label: string; disabled?: boolean };
 
@@ -103,9 +105,9 @@ export function RecordPicker({
           {choices.map((choice) => <option key={choice.id} value={choice.id} disabled={choice.disabled}>{choice.label}</option>)}
         </select>
       </label>
-      {!current && <p role="status" className="text-xs text-slate-600">Loading choices…</p>}
-      {current?.error && <p role="alert" className="text-sm text-red-800">{current.error} <button type="button" className="font-semibold underline" onClick={() => setRetry(retry + 1)}>Retry</button></p>}
-      {current?.data?.items.length === 0 && <p role="status" className="text-xs text-slate-600">No matching records.</p>}
+      {!current && <p role="status" className="text-xs text-muted">Loading choices…</p>}
+      {current?.error && <p role="alert" className="text-sm text-danger">{current.error} <button type="button" className="font-semibold underline" onClick={() => setRetry(retry + 1)}>Retry</button></p>}
+      {current?.data?.items.length === 0 && <p role="status" className="text-xs text-muted">No matching records.</p>}
       {(offset > 0 || current?.data?.nextOffset != null) && (
         <div className="flex gap-2">
           {offset > 0 && <button type="button" className={buttonStyle} onClick={() => setOffset(Math.max(0, offset - 25))}>Previous {label.toLowerCase()} choices</button>}

@@ -1,7 +1,9 @@
 
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
+import { Eye, EyeOff } from "lucide-react";
+import { Button, FormField, Notice, fieldClass } from "@/components/ui/primitives";
 
 type Field = {
   name: string;
@@ -14,7 +16,21 @@ type Field = {
   minLength?: number;
 };
 
-const inputStyle = "block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-slate-950 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600";
+function PasswordField({ field }: { field: Field }) {
+  const id = useId();
+  const [visible, setVisible] = useState(false);
+  const Icon = visible ? EyeOff : Eye;
+  return <div className="space-y-1">
+    <label htmlFor={id} className="text-sm font-medium">{field.label}</label>
+    <div className="flex items-center gap-2">
+      <input id={id} className={fieldClass} name={field.name} type={visible ? "text" : "password"}
+        autoComplete={field.autoComplete} minLength={field.minLength} maxLength={field.maxLength} required />
+      <Button aria-controls={id} aria-label={(visible ? "Hide " : "Show ") + field.label.toLowerCase()} className="shrink-0 px-3" onClick={() => setVisible(!visible)}>
+        <Icon aria-hidden="true" size={18} strokeWidth={1.75} />
+      </Button>
+    </div>
+  </div>;
+}
 
 export function AuthForm({
   operation, fields = [], values = {}, submit, refresh = false, compact = false,
@@ -71,42 +87,24 @@ export function AuthForm({
 
   return (
     <form method="post" action={"/api/auth/" + operation} onSubmit={handleSubmit} className={compact ? "space-y-2" : "space-y-4"} aria-busy={busy}>
-      {fields.map((field) => (
-        <label key={field.name} className={field.type === "checkbox"
-          ? "flex items-start gap-2 text-sm leading-5 text-slate-800"
-          : "block space-y-1.5 text-sm font-medium text-slate-800"}>
-          {field.type === "checkbox" ? (
-            <>
-              <input className="mt-1 accent-indigo-700" name={field.name} type="checkbox" required />
-              <span>{field.label}</span>
-            </>
-          ) : (
-            <>
-              <span>{field.label}</span>
-              {field.options ? (
-                <select className={inputStyle} name={field.name} required defaultValue="">
-                  <option value="" disabled>Choose a role</option>
-                  {field.options.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
-                </select>
-              ) : (
-                <input className={inputStyle} name={field.name} type={field.type ?? "text"}
-                  autoComplete={field.autoComplete} inputMode={field.inputMode}
-                  minLength={field.minLength} maxLength={field.maxLength} required />
-              )}
-            </>
-          )}
+      {fields.map((field) => field.type === "checkbox" ? (
+        <label key={field.name} className="flex min-h-11 cursor-pointer items-start gap-2 text-sm leading-6">
+          <input className="mt-1.5 size-4 shrink-0" name={field.name} type="checkbox" required />
+          <span>{field.label}</span>
         </label>
+      ) : field.type === "password" ? <PasswordField key={field.name} field={field} /> : (
+        <FormField key={field.name} label={field.label}>
+          {field.options ? <select className={fieldClass} name={field.name} required defaultValue="">
+            <option value="" disabled>Choose a role</option>
+            {field.options.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+          </select> : <input className={fieldClass} name={field.name} type={field.type ?? "text"}
+            autoComplete={field.autoComplete} inputMode={field.inputMode}
+            minLength={field.minLength} maxLength={field.maxLength} required />}
+        </FormField>
       ))}
-      <button type="submit" disabled={busy}
-        className={"rounded-lg px-4 py-2.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-700 disabled:opacity-55 " +
-          (compact ? "bg-slate-100 text-slate-900 hover:bg-slate-200" : "w-full bg-indigo-700 text-white hover:bg-indigo-800")}>
-        {busy ? "Submitting…" : submit}
-      </button>
-      {feedback && (
-        <p role={feedback.error ? "alert" : "status"} className={feedback.error ? "text-sm text-red-700" : "text-sm text-emerald-800"}>
-          {feedback.text}
-        </p>
-      )}
+      <Button type="submit" disabled={busy} variant={operation === "suspend" ? "danger" : compact ? "secondary" : "primary"}
+        className={compact ? undefined : "w-full"}>{busy ? "Submitting…" : submit}</Button>
+      {feedback && <Notice tone={feedback.error ? "danger" : "success"}>{feedback.text}</Notice>}
     </form>
   );
 }

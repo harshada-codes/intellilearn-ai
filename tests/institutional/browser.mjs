@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
 import { setTimeout } from "node:timers/promises";
@@ -42,7 +42,7 @@ function devTools(socket) {
 export async function withBrowser(run) {
     const binary = process.env.INTELLILEARN_TEST_CHROME ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
     assert.ok(existsSync(binary), "Set INTELLILEARN_TEST_CHROME to the installed Chromium browser.");
-    const profile = join(process.env.INTELLILEARN_TEST_WORKDIR, "browser");
+    const profile = mkdtempSync(join(process.env.INTELLILEARN_TEST_WORKDIR, "browser-"));
     const browser = spawn(binary, [
       "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
       "--disable-background-networking", "--remote-debugging-port=0", "--user-data-dir=" + profile, "about:blank",
@@ -108,16 +108,16 @@ export async function testBrowser(t, { admin, teacher, date }) {
       await useSession(admin);
       await command("Page.navigate", { url: origin + "/account/administrator/institution" });
       await waitText("h1", "Institutional management");
-      await click("nav a", "Subjects");
-      await waitText("h2", "Subjects");
+      await click('nav[aria-label="Institutional sections"] a', "Subjects");
+      await waitText("#section-heading", "Subjects");
       assert.ok(await evaluate("Math.abs(document.documentElement.scrollWidth - document.documentElement.clientWidth) <= 1"));
       await setValue("input[name=q]", "CASE-TEST");
       await click("form[aria-label='Filter records'] button", "Apply filters");
       await waitFor(() => evaluate("location.search.includes('CASE-TEST')"), "search results URL");
       await waitText("main ul", "CASE-TEST");
       assert.ok(await evaluate("!document.querySelector('main ul').textContent.includes('OTHER-A')"));
-      await click("nav a", "Academic sessions");
-      await waitText("h2", "Academic sessions");
+      await click('nav[aria-label="Institutional sections"] a', "Academic sessions");
+      await waitText("#section-heading", "Academic sessions");
       await waitFor(async () => {
         await click("button", "Add academic session");
         return evaluate("!!document.querySelector('dialog[open]')");
@@ -131,11 +131,11 @@ export async function testBrowser(t, { admin, teacher, date }) {
       await click("dialog button", "Save academic session");
       await waitText("main [role=status]", "Institutional record saved.");
       await waitText("main ul", "Fixture browser session");
-      await click("nav a", "Teacher assignments");
-      await waitText("h2", "Teacher assignments");
+      await click('nav[aria-label="Institutional sections"] a', "Teacher assignments");
+      await waitText("#section-heading", "Teacher assignments");
       await waitFor(() => evaluate("document.querySelector('main ul').textContent.includes('CASE-TEST')"), "assignment rows");
       await click("button", "Deactivate allocation");
-      await waitText("dialog", "Confirm deactivate");
+      await waitText("dialog[open]", "Confirm deactivate");
       await click("dialog button", "Cancel");
       await waitFor(() => evaluate("!document.querySelector('dialog[open]')"), "canceled confirmation");
       assert.ok(await evaluate("document.querySelector('main ul').textContent.includes('Active')"));

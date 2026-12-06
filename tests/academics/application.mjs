@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
+import { URL } from "node:url";
 import { origin, secret, sql } from "../authentication/fixtures.mjs";
+import { verifyDashboardBrowser } from "../dashboards/browser.mjs";
 import { withBrowser } from "../institutional/browser.mjs";
 import { BrowserSession, dayOffset, fixtureAccount, literal, localDate, login, rawSession, startApplication } from "../institutional/fixtures.mjs";
 
@@ -38,9 +40,11 @@ test("FR-02 academic profile through Next.js, Auth, PostgreSQL and PostgREST", {
     fixtureAccount("Academic pending", studentRole, "pending"), fixtureAccount("Academic suspended", studentRole, "suspended"),
     fixtureAccount("Academic unassigned", undefined),
   ]);
-  const [adminBrowser, teacherBrowser, coBrowser, strangerBrowser, studentBrowser, peerBrowser] = await Promise.all(
-    [admin, teacher, coTeacher, stranger, student, peer].map(({ credentials }) => login(credentials)),
-  );
+  const sessions = [];
+  for (const { credentials } of [admin, teacher, coTeacher, stranger, student, peer]) {
+    sessions.push(await login(credentials));
+  }
+  const [adminBrowser, teacherBrowser, coBrowser, strangerBrowser, studentBrowser, peerBrowser] = sessions;
   const studentRaw = (await rawSession(student.credentials)).scoped;
   const teacherRaw = (await rawSession(teacher.credentials)).scoped;
   const today = localDate();
@@ -279,6 +283,76 @@ test("FR-02 academic profile through Next.js, Auth, PostgreSQL and PostgREST", {
         JSON.stringify(browserDate) + "))?.innerText.includes('Released')"), "attendance publication");
       assert.ok((await list(studentBrowser, studentRole, "attendance", enrollment)).some(({ attended_on }) => attended_on === browserDate));
     }));
+
+  await t.test("FR-16 dashboards preserve role scopes and render authorized operational data", async () => {
+    const electiveAssignment = allocate(coTeacher, division, elective);
+    const noSessions = subject("FR16-ZERO");
+    const noSessionsAssignment = allocate(coTeacher, division, noSessions);
+    const noSessionsRegistration = (await write(adminBrowser, adminRole, "registration_create", { target: enrollment, subjectId: noSessions })).id;
+    const electiveRegistration = (await list(studentBrowser, studentRole, "registrations", enrollment)).find(({ subject_id }) => subject_id === elective);
+    for (const [assignmentId, target, attendedSessions, totalSessions] of [
+      [electiveAssignment, electiveRegistration.id, 3, 4],
+      [noSessionsAssignment, noSessionsRegistration, 0, 0],
+    ]) {
+      const { id } = await write(coBrowser, teacherRole, "attendance_enter", { assignmentId, target, attendedOn: observed, attendedSessions, totalSessions });
+      await write(adminBrowser, adminRole, "attendance_release", { target: id, expectedRevision: 1 });
+    }
+
+    const strangerRoster = await teacherBrowser.request("/account/teacher?allocation=" + wrongAssignment);
+    assert.equal(strangerRoster.status, 200);
+    const rejectedRoster = await strangerRoster.text();
+    assert.match(rejectedRoster, /requested allocation is unavailable/i);
+    assert.doesNotMatch(rejectedRoster, /Fixture Academic peer/);
+    const denied = await peerBrowser.request("/account/administrator/accounts");
+    assert.equal(denied.status, 307);
+    assert.equal(new URL(denied.headers.get("location"), origin).pathname, "/account/unauthorized");
+    const suspendedBrowser = await login(suspended.credentials);
+    const blocked = await suspendedBrowser.request("/account/student");
+    assert.equal(blocked.status, 307);
+    assert.equal(new URL(blocked.headers.get("location"), origin).pathname, "/account/status");
+
+    const [placementBrowser, recruiterBrowser] = await Promise.all([login(placement.credentials), login(recruiter.credentials)]);
+    const rawDashboard = await studentBrowser.request("/account/student");
+    assert.match(rawDashboard.headers.get("cache-control") ?? "", /\bno-store\b/);
+    const dashboardHtml = await rawDashboard.text();
+    assert.match(dashboardHtml, /Loading dashboard/);
+    assert.ok(!dashboardHtml.includes(secret));
+    const flight = await globalThis.fetch(origin + "/account/student", {
+      headers: { RSC: "1", Cookie: [...studentBrowser.cookies].map(([name, value]) => name + "=" + value).join("; ") },
+    });
+    assert.match(flight.headers.get("content-type") ?? "", /text\/x-component/);
+    assert.match(flight.headers.get("cache-control") ?? "", /\bno-store\b/);
+    const payload = await flight.text();
+    assert.ok(!payload.includes(secret));
+    assert.doesNotMatch(payload, /Fixture Academic peer|Draft records/);
+
+    const signature = "public.academics_read(uuid,uuid,text,uuid,integer,text)";
+    sql("revoke execute on function " + signature + " from service_role;");
+    try {
+      const unavailable = await studentBrowser.request("/account/student");
+      assert.equal(unavailable.status, 200);
+      const html = await unavailable.text();
+      assert.match(html, /This section could not be loaded/);
+      assert.doesNotMatch(html, /No current enrollment/);
+    } finally {
+      sql("grant execute on function " + signature + " to service_role;");
+    }
+
+    const draftCount = (table) => Number(sql("select count(*) from public." + table + " where released_at is null and voided_at is null;"));
+    await verifyDashboardBrowser({
+      admin: adminBrowser, teacher: teacherBrowser, student: studentBrowser, peer: peerBrowser,
+      placement: placementBrowser, recruiter: recruiterBrowser, assignment,
+      expected: {
+        accounts: {
+          "Total accounts": Number(sql("select count(*) from public.profiles;")),
+          "Active Students": Number(sql("select count(*) from public.profiles p join public.user_roles r on p.id=r.user_id where p.account_status='active' and r.role_code='student';")),
+          "Active Teachers": Number(sql("select count(*) from public.profiles p join public.user_roles r on p.id=r.user_id where p.account_status='active' and r.role_code='teacher';")),
+          "Pending approvals": 0,
+        },
+        drafts: { Marks: draftCount("academic_records"), Attendance: draftCount("attendance_records"), "Official results": draftCount("enrollment_results") },
+      },
+    });
+  });
 
   await t.test("Concurrent corrections, audit rollback, re-release and historical transfer", async () => {
     const released = (await list(teacherBrowser, teacherRole, "marks", assignment)).find(({ id }) => id === mark);

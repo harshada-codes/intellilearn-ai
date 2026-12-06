@@ -1,1 +1,190 @@
 @import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --ui-canvas: light-dark(#F5F7FB, #0F1523);
+  --ui-surface: light-dark(#FFFFFF, #171F30);
+  --ui-subtle: light-dark(#EDF1F7, #212C40);
+  --ui-ink: light-dark(#17233A, #F4F7FC);
+  --ui-muted: light-dark(#465672, #B6C3D8);
+  --ui-line: light-dark(#D7DFEB, #35425B);
+  --ui-control: light-dark(#75839A, #7889A6);
+  --ui-primary: light-dark(#3548B5, #A8B4FF);
+  --ui-on-primary: light-dark(#FFFFFF, #14204D);
+  --ui-primary-hover: light-dark(#293A96, #C0C9FF);
+  --ui-link: light-dark(#3548B5, #BCC6FF);
+  --ui-selected: light-dark(#EBEFFF, #252F57);
+  --ui-focus: light-dark(#4259EE, #B4C0FF);
+  --ui-data: light-dark(#0F766E, #5EEAD4);
+  --ui-track: light-dark(#E1E7EF, #35425B);
+  --ui-success: light-dark(#166534, #9AE6B4);
+  --ui-success-bg: light-dark(#E7F6EC, #163122);
+  --ui-attention: light-dark(#854D0E, #FCD78B);
+  --ui-attention-bg: light-dark(#FEF3D9, #3A2B13);
+  --ui-danger: light-dark(#9F1239, #FFB5C6);
+  --ui-danger-bg: light-dark(#FCE7ED, #431B2C);
+  --ui-info: light-dark(#1E4E8C, #A9CEFF);
+  --ui-info-bg: light-dark(#E7F0FD, #192E4C);
+  --ui-shadow: 0 2px 4px rgb(12 22 50 / 5%), 0 12px 30px rgb(12 22 50 / 5%);
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+@theme inline {
+  --font-sans: var(--font-geist), system-ui, "Segoe UI", sans-serif;
+  --color-canvas: var(--ui-canvas);
+  --color-surface: var(--ui-surface);
+  --color-subtle: var(--ui-subtle);
+  --color-ink: var(--ui-ink);
+  --color-muted: var(--ui-muted);
+  --color-line: var(--ui-line);
+  --color-control: var(--ui-control);
+  --color-primary: var(--ui-primary);
+  --color-on-primary: var(--ui-on-primary);
+  --color-primary-hover: var(--ui-primary-hover);
+  --color-link: var(--ui-link);
+  --color-selected: var(--ui-selected);
+  --color-data: var(--ui-data);
+  --color-track: var(--ui-track);
+  --color-success: var(--ui-success);
+  --color-success-bg: var(--ui-success-bg);
+  --color-attention: var(--ui-attention);
+  --color-attention-bg: var(--ui-attention-bg);
+  --color-danger: var(--ui-danger);
+  --color-danger-bg: var(--ui-danger-bg);
+  --color-info: var(--ui-info);
+  --color-info-bg: var(--ui-info-bg);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--ui-focus);
+    outline-offset: 2px;
+  }
+
+  html { scroll-padding-top: 5.5rem; }
+  button:not(:disabled), summary, select { cursor: pointer; }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--ui-primary); }
+  dd, td, th { overflow-wrap: anywhere; }
+
+  @media (forced-colors: active) {
+    :focus-visible { outline-color: Highlight; }
+  }
+}
+
+@layer components {
+  .ui-button {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid var(--ui-control);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.875rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    background: var(--ui-surface);
+    color: var(--ui-ink);
+  }
+
+  .ui-button:hover { background: var(--ui-subtle); }
+  .ui-button:disabled {
+    cursor: default;
+    border-color: var(--ui-line);
+    background: var(--ui-subtle);
+    color: var(--ui-muted);
+  }
+
+  .ui-button--primary {
+    border-color: var(--ui-primary);
+    background: var(--ui-primary);
+    color: var(--ui-on-primary);
+  }
+
+  .ui-button--primary:not(:disabled):hover { background: var(--ui-primary-hover); }
+  .ui-button--quiet { border-color: transparent; background: transparent; }
+  .ui-button--danger { color: var(--ui-danger); }
+  .ui-button--danger:not(:disabled):hover { background: var(--ui-danger-bg); }
+  .ui-button:disabled:hover { background: var(--ui-subtle); }
+
+  .ui-field {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.75rem;
+    border: 1px solid var(--ui-control);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    color: var(--ui-ink);
+    background: var(--ui-surface);
+    font-size: 1rem;
+  }
+
+  .ui-link {
+    color: var(--ui-link);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .ui-card {
+    min-width: 0;
+    border: 1px solid var(--ui-line);
+    border-radius: 0.75rem;
+    padding: 1rem;
+    background: var(--ui-surface);
+  }
+
+  @media (min-width: 768px) {
+    .ui-card { padding: 1.25rem; }
+  }
+
+  .ui-elevated { box-shadow: var(--ui-shadow); }
+
+  .ui-dialog {
+    max-width: min(36rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    overflow: auto;
+    border: 1px solid var(--ui-line);
+    border-radius: 0.75rem;
+    background: var(--ui-surface);
+    color: var(--ui-ink);
+    box-shadow: 0 24px 72px rgb(10 20 40 / 24%);
+  }
+
+  .ui-dialog::backdrop { background: rgb(10 20 40 / 56%); }
+  .ui-table { width: 100%; font-size: 0.875rem; text-align: start; }
+  .ui-table th, .ui-table td { padding: 0.625rem 0.75rem; vertical-align: top; text-align: start; }
+  .ui-table tr { border-bottom: 1px solid var(--ui-line); }
+  .ui-table tbody tr:last-child { border-bottom: 0; }
+  .ui-table thead { background: var(--ui-subtle); }
+}
+
+@layer components {
+  .ui-responsive-table { width: 100%; font-size: 0.875rem; table-layout: fixed; }
+  .ui-responsive-table th, .ui-responsive-table td { padding: 0.625rem 0.875rem; text-align: start; vertical-align: top; }
+  .ui-responsive-table thead { background: var(--ui-subtle); }
+  .ui-responsive-table tbody tr + tr { border-top: 1px solid var(--ui-line); }
+
+  @media (max-width: 1023px) {
+    .ui-responsive-table, .ui-responsive-table tbody, .ui-responsive-table tbody tr,
+    .ui-responsive-table tbody td, .ui-responsive-table tbody th { display: block; }
+    .ui-responsive-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .ui-responsive-table tbody tr {
+      margin-bottom: 0.625rem;
+      border: 1px solid var(--ui-line);
+      border-radius: 0.625rem;
+      background: var(--ui-surface);
+      padding: 0.375rem 0.75rem;
+    }
+    .ui-responsive-table tbody th, .ui-responsive-table tbody td { padding: 0.375rem 0; }
+    .ui-responsive-table tbody td:empty { display: none; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
