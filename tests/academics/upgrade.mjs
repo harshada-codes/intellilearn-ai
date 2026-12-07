@@ -8,10 +8,13 @@ import { client, project, secret, sql } from "../authentication/fixtures.mjs";
 import { bootstrapAdministrator, dayOffset, fixtureAccount, literal, localDate, rawSession } from "../institutional/fixtures.mjs";
 
 const predictionUpgrade = process.env.INTELLILEARN_TEST_PREDICTION_UPGRADE === "1";
-const migration = predictionUpgrade ? "20261206090233_performance_prediction.sql" : "20261205182400_student_academic_profile.sql";
-const beforeVersionCount = predictionUpgrade ? 5 : 4;
+const weakAreaUpgrade = process.env.INTELLILEARN_TEST_WEAK_AREA_UPGRADE === "1";
+const milestone = weakAreaUpgrade ? "FR-06" : predictionUpgrade ? "FR-05" : "FR-02";
+const migration = weakAreaUpgrade ? "20261207173653_weak_area_detection.sql" :
+  predictionUpgrade ? "20261206090233_performance_prediction.sql" : "20261205182400_student_academic_profile.sql";
+const beforeVersionCount = weakAreaUpgrade ? 6 : predictionUpgrade ? 5 : 4;
 
-test(`${predictionUpgrade ? "FR-05" : "FR-02"} upgrade preserves the active Administrator and existing records`, { timeout: 120_000 }, async () => {
+test(`${milestone} upgrade preserves the active Administrator and existing records`, { timeout: 120_000 }, async () => {
   assert.equal(sql("select count(*) from supabase_migrations.schema_migrations;"), String(beforeVersionCount));
   const admin = await bootstrapAdministrator(async ({ credentials, code }) => {
     const scoped = client();
@@ -45,7 +48,7 @@ test(`${predictionUpgrade ? "FR-05" : "FR-02"} upgrade preserves the active Admi
   const subject = await institution("subject_created", { branchId: branch, semesterId: semester, code: "FIX-UPGRADE", name: "Fixture pre-upgrade subject" });
   const assignment = await institution("assignment_created", { teacherId: teacher.id, divisionId: division, subjectId: subject });
 
-  if (predictionUpgrade) {
+  if (predictionUpgrade || weakAreaUpgrade) {
     await institution("assignment_activated", {
       confirmed: true, expectedUpdatedAt: sql("select updated_at from public.teacher_assignments where id=" + literal(assignment) + ";"),
     }, assignment);
@@ -73,6 +76,16 @@ test(`${predictionUpgrade ? "FR-05" : "FR-02"} upgrade preserves the active Admi
     await academics("attendance_release", attendance, { expectedRevision: 1 });
     const outcome = await academics("result_create", enrollment, { publishedOn: date, sgpa: "5.25", sgpaScaleMax: "10" });
     await academics("result_release", outcome, { expectedRevision: 1 });
+    if (weakAreaUpgrade) {
+      // Isolated historical rows exercise migration preservation without activating an FR-05 model.
+      const prefix = "intellilearn_prediction.";
+      const window = sql("insert into " + prefix + "prediction_windows(division_id,subject_id,regime,cutoff,closes_at,assessment_map,policy,source_reference) values (" +
+        literal(division) + "," + literal(subject) + ",'fixture',now(),now()+interval '1 day','{}','{}','Isolated upgrade source') returning id;");
+      const model = sql("insert into " + prefix + "ml_model_versions(version,subject_id,regime,feature_schema,manifest_sha256,manifest,dataset_kind) values (" +
+        "'fr06-upgrade-fixture'," + literal(subject) + ",'fixture',1,repeat('a',64),'{}','software_test') returning id;");
+      sql("insert into " + prefix + "performance_predictions(registration_id,window_id,model_id,request_id,cutoff,feature_schema,estimate,factors,input_digest,input_revisions) values (" +
+        [registration, window, model].map(literal).join(",") + ",gen_random_uuid(),now(),1,0,'{}',repeat('b',64),'{}');");
+    }
   }
 
   const existing = [
@@ -80,8 +93,10 @@ test(`${predictionUpgrade ? "FR-05" : "FR-02"} upgrade preserves the active Admi
     ...["profiles", "roles", "user_roles", "academic_years", "branches", "semesters", "divisions", "subjects", "teacher_assignments"]
       .map((table) => ["public." + table, "to_jsonb(r)"]),
     ...["onboarding", "audit_logs"].map((table) => ["intellilearn_accounts." + table, "to_jsonb(r)"]),
-    ...(predictionUpgrade ? ["student_profiles", "student_enrollments", "enrollment_subjects", "assessments", "academic_records",
+    ...((predictionUpgrade || weakAreaUpgrade) ? ["student_profiles", "student_enrollments", "enrollment_subjects", "assessments", "academic_records",
       "attendance_records", "enrollment_results"].map((table) => ["public." + table, "to_jsonb(r)"]) : []),
+    ...(weakAreaUpgrade ? ["ml_model_versions", "performance_predictions", "prediction_windows"]
+      .map((table) => ["intellilearn_prediction." + table, "to_jsonb(r)"]) : []),
   ];
   const snapshot = () => sql("select jsonb_build_array(" + existing.map(([table, value]) =>
     "(select jsonb_agg(" + value + " order by id) from " + table + " r)").join(",") + ");");
@@ -101,7 +116,8 @@ test(`${predictionUpgrade ? "FR-05" : "FR-02"} upgrade preserves the active Admi
   assert.equal(snapshot(), before);
   push();
   assert.equal(snapshot(), before);
-  assert.equal(sql("select count(*) from public.student_profiles;"), predictionUpgrade ? "1" : "0");
+  assert.equal(sql("select count(*) from public.student_profiles;"), predictionUpgrade || weakAreaUpgrade ? "1" : "0");
+  if (weakAreaUpgrade) assert.equal(sql("select count(*) from intellilearn_weak_area.subject_targets;"), "0");
   if (predictionUpgrade) {
     for (const table of ["ml_model_versions", "performance_predictions", "prediction_windows"]) {
       assert.equal(sql("select count(*) from intellilearn_prediction." + table + ";"), "0");

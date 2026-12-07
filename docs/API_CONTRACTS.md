@@ -92,7 +92,11 @@ All POST operations require the configured origin and strict JSON no larger than
 
 ## Proposed later contracts
 
-Candidate routes (not final): GET /api/weak-areas; GET /api/dashboard; POST /api/roadmaps; GET /api/learning-recommendations; POST /api/tutor/messages; POST /api/skill-gaps; GET /api/career-recommendations; GET /api/project-recommendations; GET /api/hackathons; GET /api/internships; GET /api/placements; GET /api/companies; GET /api/growth; GET /api/journey.
+Candidate routes (not final): GET /api/dashboard; POST /api/roadmaps; GET /api/learning-recommendations; POST /api/tutor/messages; POST /api/skill-gaps; GET /api/career-recommendations; GET /api/project-recommendations; GET /api/hackathons; GET /api/internships; GET /api/placements; GET /api/companies; GET /api/growth; GET /api/journey.
+
+## FR-06 weak area contracts
+
+Student results, Administrator target versions and assignment-scoped Teacher results use the shared FR-06 projection. [Routes, response schema, status and error codes](WEAK_AREA_DETECTION.md#shared-api-and-teacher-integration-for-vivek)
 
 ## FR-05 prediction contracts
 

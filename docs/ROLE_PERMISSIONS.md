@@ -64,3 +64,7 @@ Private AI history, placement records, company and opportunity records, recruitm
 ## FR-05 prediction access
 
 Active Students can request and view forecasts for their own eligible registrations. Administrators can configure verified offering windows and manage trusted model versions. Individual Student estimates are outside the Administrator model management projection. Teacher prediction access requires separate approval. Placement Officers and Recruiters have no prediction permission. Anonymous, revoked, OTP-only, pending and suspended sessions cannot access the prediction workflow. Backend routes and database functions enforce access independently of navigation and user-editable metadata. [Integration and Teacher scope](PERFORMANCE_PREDICTION_INFRASTRUCTURE.md#teacher-integration-contract-for-vivek)
+
+## FR-06 weak area access
+
+Students read their own current registered subjects. Administrators manage target configurations and source provenance. Teachers read released results for one current roster registration in their own active assignment. [FR-06 permission matrix](WEAK_AREA_DETECTION.md#data-model-and-access)

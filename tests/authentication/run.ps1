@@ -8,12 +8,14 @@ param(
   [switch]$DashboardScreenshots,
   [switch]$AcademicUpgrade,
   [switch]$PredictionUpgrade,
+  [switch]$WeakAreaUpgrade,
+  [switch]$Production,
   [ValidateRange(55001, 55990)][int]$ApiPort = 55621,
   [ValidateRange(3100, 3999)][int]$AppPort = 3180
 )
 
 $ErrorActionPreference = 'Stop'
-$upgradeModes = @(@($Upgrade, $AcademicUpgrade, $PredictionUpgrade) | Where-Object { $_ }).Count
+$upgradeModes = @(@($Upgrade, $AcademicUpgrade, $PredictionUpgrade, $WeakAreaUpgrade) | Where-Object { $_ }).Count
 if ($upgradeModes -gt 1 -or ($upgradeModes -gt 0 -and ($ProbeOnly -or $Institution -or $GenerateTypes -or $Academics))) {
   throw 'Run the isolated upgrade check on its own.'
 }
@@ -28,7 +30,7 @@ $names = @(
   'DO_NOT_TRACK', 'INTELLILEARN_TEST_PROJECT', 'INTELLILEARN_TEST_MAIL_URL', 'INTELLILEARN_TEST_SCREENSHOTS', 'INTELLILEARN_TEST_PRODUCTION',
   'NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
   'SUPABASE_SECRET_KEY', 'INTELLILEARN_APP_ORIGIN', 'AUTH_RATE_LIMIT_SECRET', 'INTELLILEARN_TEST_WORKDIR',
-  'INTELLILEARN_TEST_PREDICTION_UPGRADE'
+  'INTELLILEARN_TEST_PREDICTION_UPGRADE', 'INTELLILEARN_TEST_WEAK_AREA_UPGRADE'
 )
 $previous = @{}
 foreach ($name in $names) { $previous[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
@@ -51,6 +53,7 @@ try {
   if ($Upgrade) { $migrations = $migrations | Where-Object { $_.Name -lt '20261205172520_institutional_management.sql' } }
   if ($AcademicUpgrade) { $migrations = $migrations | Where-Object { $_.Name -lt '20261205182400_student_academic_profile.sql' } }
   if ($PredictionUpgrade) { $migrations = $migrations | Where-Object { $_.Name -lt '20261206090233_performance_prediction.sql' } }
+  if ($WeakAreaUpgrade) { $migrations = $migrations | Where-Object { $_.Name -lt '20261207173653_weak_area_detection.sql' } }
   $migrations | Copy-Item -Destination (Join-Path $supabase 'migrations')
 
   $attempted = $true
@@ -83,8 +86,10 @@ try {
   }
   $env:INTELLILEARN_TEST_PROJECT = $project
   $env:INTELLILEARN_TEST_WORKDIR = $testRoot
-  if ($DashboardScreenshots) {
+  if ($Production -or $DashboardScreenshots) {
     $env:INTELLILEARN_TEST_PRODUCTION = '1'
+  }
+  if ($DashboardScreenshots) {
     $env:INTELLILEARN_TEST_SCREENSHOTS = Join-Path $root '.artifacts/fr-16/refined'
   }
   $env:INTELLILEARN_TEST_MAIL_URL = "http://127.0.0.1:$($ApiPort + 3)"
@@ -113,8 +118,9 @@ fs.writeFileSync(path, "// Generated from the local public schema by Supabase CL
   if ($Upgrade) {
     node --test tests/institutional/upgrade.mjs
     if ($LASTEXITCODE -ne 0) { throw 'The isolated upgrade checks failed.' }
-  } elseif ($AcademicUpgrade -or $PredictionUpgrade) {
+  } elseif ($AcademicUpgrade -or $PredictionUpgrade -or $WeakAreaUpgrade) {
     $env:INTELLILEARN_TEST_PREDICTION_UPGRADE = if ($PredictionUpgrade) { '1' } else { '0' }
+    $env:INTELLILEARN_TEST_WEAK_AREA_UPGRADE = if ($WeakAreaUpgrade) { '1' } else { '0' }
     node --test tests/academics/upgrade.mjs
     if ($LASTEXITCODE -ne 0) { throw 'The isolated academic upgrade checks failed.' }
   } elseif ($Academics) {

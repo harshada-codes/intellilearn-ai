@@ -88,9 +88,14 @@ export async function StudentOverview({ identity }: { identity: Identity }) {
       </SectionContent>
     </Card>
     {current && <StudentEnrollment identity={identity} scope={rowText(current, "id")} />}
-    <Card title="Performance prediction">
-      <ActionLink href="/account/student/predictions">Check forecast availability</ActionLink>
-    </Card>
+    <div className="grid items-start gap-4 md:grid-cols-2">
+      <Card title="Weak areas">
+        <ActionLink href="/account/student/weak-areas">Review observed performance</ActionLink>
+      </Card>
+      <Card title="Performance prediction">
+        <ActionLink href="/account/student/predictions">Check forecast availability</ActionLink>
+      </Card>
+    </div>
     <div className="grid items-start gap-4 md:grid-cols-2">
       <Card title="Academic history">
         <SectionContent result={enrollments} retry={retry}>{(list) => history.length ? <>
