@@ -60,3 +60,7 @@ Node handlers check identity, role, expected application origin for writes, and 
 ## Future module permissions draft
 
 Private AI history, placement records, company and opportunity records, recruitment disclosures and academic dataset access require separate permissions.
+
+## FR-05 prediction access
+
+Active Students can request and view forecasts for their own eligible registrations. Administrators can configure verified offering windows and manage trusted model versions. Individual Student estimates are outside the Administrator model management projection. Teacher prediction access requires separate approval. Placement Officers and Recruiters have no prediction permission. Anonymous, revoked, OTP-only, pending and suspended sessions cannot access the prediction workflow. Backend routes and database functions enforce access independently of navigation and user-editable metadata. [Integration and Teacher scope](PERFORMANCE_PREDICTION_INFRASTRUCTURE.md#teacher-integration-contract-for-vivek)

@@ -93,3 +93,14 @@ Developer review is pending for the design tokens and theme scope, shared worksp
 ## FR-16 visual refinement on 2026-12-06
 
 The developer accepted the FR-16 functional implementation and requested a focused brand, layout and dashboard refinement. The existing themes, tokens, permission boundaries and workflows remain the basis for the refinement. Student summary attendance divides total released attended sessions by total released expected sessions within the current enrollment. Teacher roster and review metrics describe one selected allocation. Approval readiness uses the existing account review data when its pending list can be verified as complete. [FR-16 verification](PROGRESS.md)
+
+## FR-05 Phase A proposal on 2026-12-06
+
+Developer approval is pending for a pilot that forecasts a verified final subject total from records released by an early-semester cutoff. The preferred training and evaluation source is an authorized institutional extract with timed observations, genuine official labels and stable Student linkage across cohorts. The public candidates reviewed support related research tasks or have gaps in timing, compatibility or rights for this setting. The proposal records open decisions on the pilot subject, source, timing, evaluation gates, role access, service and persistence. Phase B requires separate approval. [Design and feasibility proposal](PERFORMANCE_PREDICTION_PROPOSAL.md#developer-decisions-required-before-phase-b)
+
+## FR-05 infrastructure approval and team coordination
+
+- Approved the subject-level target and the Python 3.11, FastAPI, Node and Supabase infrastructure independently of dataset acquisition. Implement feature availability and compatibility checks, reproducible offline evaluation, trusted releases, Administrator lifecycle controls and private Student forecast history. Keep training and activation of a genuine institutional model behind separate approvals.
+- Prefer Computer Engineering if the academic or examination custodian can provide an authorized compatible extract. Confirm the exact subject, grading regime, eligibility and acceptance thresholds after a feasibility review. Keep public research artifacts separate from institutional releases.
+- Store source-backed forecast windows because the academic schema has no per-offering cutoff and closing times. Keep windows, model metadata and forecast provenance in a private deny-by-default schema. Revalidate Student ownership and live sessions at each read and commit. Leave Teacher access deferred pending explicit approval of exact assignment scope.
+- On 7 December 2026, Harshada owns FR-05, Student and shared integration. Vivek is developing Teacher analytics from stable `develop` on `feature/teacher-analytics`. FR-05 adds Student and Administrator navigation and keeps existing Teacher routes and permissions. [Infrastructure and Teacher handoff](PERFORMANCE_PREDICTION_INFRASTRUCTURE.md#teacher-integration-contract-for-vivek)

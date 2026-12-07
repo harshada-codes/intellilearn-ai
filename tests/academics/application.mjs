@@ -6,6 +6,7 @@ import { origin, secret, sql } from "../authentication/fixtures.mjs";
 import { verifyDashboardBrowser } from "../dashboards/browser.mjs";
 import { withBrowser } from "../institutional/browser.mjs";
 import { BrowserSession, dayOffset, fixtureAccount, literal, localDate, login, rawSession, startApplication } from "../institutional/fixtures.mjs";
+import { isolatePredictionTransport, verifyPredictionApplication } from "../predictions/application.mjs";
 
 const adminRole = "administrator";
 const teacherRole = "teacher";
@@ -31,6 +32,7 @@ function change(browser, role, action, row, fields = {}, status = 200) {
 }
 
 test("FR-02 academic profile through Next.js, Auth, PostgreSQL and PostgREST", { timeout: 360_000 }, async (t) => {
+  const predictionTransport = await isolatePredictionTransport(t);
   await startApplication(t);
   const [admin, teacher, coTeacher, stranger, student, peer, placement, recruiter, pending, suspended, unassigned] = await Promise.all([
     fixtureAccount("Academic administrator", adminRole), fixtureAccount("Academic teacher", teacherRole),
@@ -354,6 +356,10 @@ test("FR-02 academic profile through Next.js, Auth, PostgreSQL and PostgREST", {
     });
   });
 
+  await t.test("FR-05 prediction ownership, cutoff, history, service failure and activation exclusion", () =>
+    verifyPredictionApplication({ adminBrowser, teacherBrowser, studentBrowser, peerBrowser, studentRaw,
+      placement, recruiter, pending, suspended, registration, peerRegistration, division, topic, absence, predictionTransport }));
+
   await t.test("Concurrent corrections, audit rollback, re-release and historical transfer", async () => {
     const released = (await list(teacherBrowser, teacherRole, "marks", assignment)).find(({ id }) => id === mark);
     const edit = { assignmentId: assignment, observation: "scored", obtainedMarks: "9", reason: "Verified correction" };
@@ -411,6 +417,7 @@ test("FR-02 academic profile through Next.js, Auth, PostgreSQL and PostgREST", {
   await t.test("Same-token suspension and revocation remove academic access", async () => {
     await adminBrowser.json("/api/auth/suspend", 200, { body: { target: student.id, confirmed: true, requestId: randomUUID() } });
     await studentBrowser.json(namespace + "student/profile", 403);
+    await studentBrowser.json("/api/predictions?registrationId=" + registration, 403);
     assert.deepEqual((await studentRaw.from("academic_records").select("id")).data, []);
     assert.deepEqual((await studentRaw.from("student_profiles").select("id")).data, []);
     await teacherBrowser.json("/api/auth/logout", 200, { body: {} });

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
-import { BookOpen, Building2, ChevronDown, ChevronRight, ClipboardList, House, Menu, Users, X, type LucideIcon } from "lucide-react";
+import { BookOpen, Building2, ChartLine, ChevronDown, ChevronRight, ClipboardList, House, Menu, Users, X, type LucideIcon } from "lucide-react";
 import { AuthForm } from "@/features/auth/form";
 import { roleLabels, rolePaths, type Role } from "@/features/auth/paths";
 import { sections } from "@/features/institution/model";
@@ -14,7 +14,10 @@ import { ThemeControl } from "@/components/ui/theme";
 type NavItem = { href: string; label: string; icon: LucideIcon };
 
 const roleNavigation: Record<Role, readonly NavItem[]> = {
-  student: [{ href: "/account/student/academics", label: "Academic profile", icon: BookOpen }],
+  student: [
+    { href: "/account/student/academics", label: "Academic profile", icon: BookOpen },
+    { href: "/account/student/predictions", label: "Performance prediction", icon: ChartLine },
+  ],
   teacher: [
     { href: "/account/teacher/allocations", label: "My allocations", icon: Users },
     { href: "/account/teacher/academics", label: "Academic records", icon: ClipboardList },
@@ -23,6 +26,7 @@ const roleNavigation: Record<Role, readonly NavItem[]> = {
     { href: "/account/administrator/accounts", label: "Manage accounts", icon: Users },
     { href: "/account/administrator/institution", label: "Institutional management", icon: Building2 },
     { href: "/account/administrator/students", label: "Student academic management", icon: BookOpen },
+    { href: "/account/administrator/prediction-models", label: "Prediction models", icon: ChartLine },
   ],
   placement_officer: [],
   recruiter: [],

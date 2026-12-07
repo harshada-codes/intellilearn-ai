@@ -136,3 +136,9 @@ Run the academic and dashboard browser suite against disposable local records. T
 The review captures cover the public and sign-in pages, all five role dashboards, dark mode, tablet and mobile navigation, and academic and institutional management. See the [FR-16 verification results](docs/PROGRESS.md#fr-16-implementation-and-verification-on-2026-12-06).
 
 The FR-16 refinement adds an introductory landing page, password visibility, compact academic and operational summaries, and desktop tables for account and Teacher record management. Review the [refinement results](docs/PROGRESS.md#fr-16-refinement-on-2026-12-06) and captures in `.artifacts/fr-16/refined`.
+
+## FR-05 performance prediction infrastructure
+
+Students can check availability per subject and review their eligible forecast history. Administrators can manage verified prediction windows and trusted model versions. The application reports model unavailability until an approved institutional model is validated and activated.
+
+[Windows Python setup and application integration](docs/PERFORMANCE_PREDICTION_INFRASTRUCTURE.md) · [Institutional dataset specification](docs/PERFORMANCE_PREDICTION_DATASET.md) · [Verification](docs/PROGRESS.md)

@@ -11,6 +11,10 @@ dist/
 venv/
 __pycache__/
 *.pyc
+.pytest_cache/
+/ml/private/
+/ml/registry/
+*.joblib
 
 supabase/.temp/
 supabase/.branches/

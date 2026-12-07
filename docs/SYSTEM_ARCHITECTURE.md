@@ -13,3 +13,7 @@ The URL-neutral account workspace group renders the shared authenticated shell. 
 - `src/features/dashboard` contains the request-scoped dashboard readers and five role compositions. The academic, institution and auth modules own their existing operations and validation. The workspace adds no database objects or grants.
 
 [Design tokens and wireframes](ROLE_BASED_DASHBOARDS_PROPOSAL.md) · [Role permissions](ROLE_PERMISSIONS.md)
+
+## FR-05 private inference
+
+The Student and Administrator workspace routes use the existing Next.js application. Node authorizes the caller, resolves the registered offering and reads a cutoff-aware projection using restricted database RPCs. It calls a token-protected loopback FastAPI service with whitelisted observations and an exact artifact version and digest. The service shares its feature transforms with offline training. Node verifies the result and PostgreSQL rechecks the role, live session, ownership, offering, model and source digest at save time. Historical records remain separately attributable to their original versions. [Setup and model lifecycle](PERFORMANCE_PREDICTION_INFRASTRUCTURE.md)
