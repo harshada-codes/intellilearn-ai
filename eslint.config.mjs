@@ -5,7 +5,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-  globalIgnores([".next/", "out/", "dist/", "coverage/", "next-env.d.ts"]),
+  globalIgnores([".next/", "out/", "dist/", "coverage/", "next-env.d.ts", "ml/.venv/", "ml/private/", "ml/registry/"]),
   {
     files: ["**/*.{js,mjs,cjs,ts,tsx}"],
     extends: [js.configs.recommended, tseslint.configs.recommended],

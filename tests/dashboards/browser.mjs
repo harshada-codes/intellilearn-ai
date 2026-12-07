@@ -27,7 +27,9 @@ export async function verifyDashboardBrowser({ admin, teacher, student, peer, pl
       await waitText("h1", heading);
       await evaluate("document.fonts.ready.then(() => true)");
       await checkLayout();
-      assert.ok(!(await evaluate("document.documentElement.innerHTML")).includes(secret));
+      const html = await evaluate("document.documentElement.innerHTML");
+      assert.ok(!html.includes(secret));
+      if (process.env.INTELLILEARN_ML_TOKEN) assert.ok(!html.includes(process.env.INTELLILEARN_ML_TOKEN));
       const scripts = await evaluate("[...document.scripts].map(s => s.src).filter(src => src.startsWith(location.origin))");
       scripts.forEach((asset) => assets.add(asset));
     }
@@ -116,7 +118,8 @@ export async function verifyDashboardBrowser({ admin, teacher, student, peer, pl
     const studentText = await evaluate("document.querySelector('main').innerText");
     for (const visible of ["7.25", "3.2", "Fixture skill", "0 / 40.5", "Division A"]) assert.ok(studentText.includes(visible));
     assert.ok(!studentText.includes("Fixture Academic peer"));
-    assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('aside nav a')).map(link => link.innerText)"), ["Overview", "Academic profile"]);
+    assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('aside nav a')).map(link => link.innerText)"),
+      ["Overview", "Academic profile", "Performance prediction"]);
     const profileAction = 'main header a[href="/account/student/academics"]';
     const buttonState = () => evaluate("(() => { const link = document.querySelector(" + JSON.stringify(profileAction) +
       "); const style = getComputedStyle(link); return [style.color, style.backgroundColor, style.opacity, style.outlineStyle]; })()");
@@ -179,6 +182,12 @@ export async function verifyDashboardBrowser({ admin, teacher, student, peer, pl
     await size(320, 740);
     await checkLayout();
 
+    await navigate("/account/student/predictions", "Performance prediction");
+    await waitText("main", "No compatible validated model is available for this subject");
+    await waitText("main", "No forecasts have been saved");
+    assert.ok(!(await evaluate("document.querySelector('main').innerText")).includes("estimated final subject mark"));
+    await accessibility("Student forecast unavailable");
+
     await useSession(peer);
     await navigate("/account/student", "Student overview");
     await waitText("main", "No released attendance records");
@@ -213,6 +222,9 @@ export async function verifyDashboardBrowser({ admin, teacher, student, peer, pl
     }
     await capture("05-administrator");
     await accessibility("Administrator overview");
+    await navigate("/account/administrator/prediction-models", "Prediction models");
+    await waitText("main", "No models have been staged");
+    await accessibility("Administrator model management");
     await navigate("/account/administrator?offset=0&done=approve", "Manage accounts");
     assert.equal(await evaluate("location.pathname + location.search"), "/account/administrator/accounts?offset=0&done=approve");
     await waitText("main", "Account approved.");
@@ -241,7 +253,9 @@ export async function verifyDashboardBrowser({ admin, teacher, student, peer, pl
     for (const asset of assets) {
       const response = await globalThis.fetch(asset);
       assert.ok(response.ok);
-      assert.ok(!(await response.text()).includes(secret));
+      const script = await response.text();
+      assert.ok(!script.includes(secret));
+      if (process.env.INTELLILEARN_ML_TOKEN) assert.ok(!script.includes(process.env.INTELLILEARN_ML_TOKEN));
     }
   });
 }

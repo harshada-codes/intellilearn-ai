@@ -7,12 +7,14 @@ param(
   [switch]$Academics,
   [switch]$DashboardScreenshots,
   [switch]$AcademicUpgrade,
+  [switch]$PredictionUpgrade,
   [ValidateRange(55001, 55990)][int]$ApiPort = 55621,
   [ValidateRange(3100, 3999)][int]$AppPort = 3180
 )
 
 $ErrorActionPreference = 'Stop'
-if (($Upgrade -or $AcademicUpgrade) -and ($ProbeOnly -or $Institution -or $GenerateTypes -or $Academics -or ($Upgrade -and $AcademicUpgrade))) {
+$upgradeModes = @(@($Upgrade, $AcademicUpgrade, $PredictionUpgrade) | Where-Object { $_ }).Count
+if ($upgradeModes -gt 1 -or ($upgradeModes -gt 0 -and ($ProbeOnly -or $Institution -or $GenerateTypes -or $Academics))) {
   throw 'Run the isolated upgrade check on its own.'
 }
 if ($Academics -and ($Institution -or $ProbeOnly)) { throw 'Run the academic application check on its own.' }
@@ -25,7 +27,8 @@ $supabase = Join-Path $testRoot 'supabase'
 $names = @(
   'DO_NOT_TRACK', 'INTELLILEARN_TEST_PROJECT', 'INTELLILEARN_TEST_MAIL_URL', 'INTELLILEARN_TEST_SCREENSHOTS', 'INTELLILEARN_TEST_PRODUCTION',
   'NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
-  'SUPABASE_SECRET_KEY', 'INTELLILEARN_APP_ORIGIN', 'AUTH_RATE_LIMIT_SECRET', 'INTELLILEARN_TEST_WORKDIR'
+  'SUPABASE_SECRET_KEY', 'INTELLILEARN_APP_ORIGIN', 'AUTH_RATE_LIMIT_SECRET', 'INTELLILEARN_TEST_WORKDIR',
+  'INTELLILEARN_TEST_PREDICTION_UPGRADE'
 )
 $previous = @{}
 foreach ($name in $names) { $previous[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
@@ -37,7 +40,7 @@ try {
   $null = New-Item -ItemType Directory -Path (Join-Path $supabase 'migrations') -Force
   $config = [System.IO.File]::ReadAllText((Join-Path $root 'supabase/config.jsonc'))
   $config = $config.Replace('"intellilearn-ai"', ('"' + $project + '"')).Replace('127.0.0.1:3000', "127.0.0.1:$AppPort")
-  if (-not ($ProbeOnly -or $Institution -or $Upgrade -or $Academics -or $AcademicUpgrade)) { $config = $config.Replace('"jwt_expiry": 3600', '"jwt_expiry": 120') }
+  if (-not ($ProbeOnly -or $Institution -or $Academics -or $upgradeModes)) { $config = $config.Replace('"jwt_expiry": 3600', '"jwt_expiry": 120') }
   $offset = $ApiPort - 54321
   foreach ($port in @(54320, 54321, 54322, 54323, 54324, 54325, 54326, 54327, 54329, 8083)) {
     $config = [regex]::Replace($config, "(?<!\d)$port(?!\d)", [string]($port + $offset))
@@ -47,6 +50,7 @@ try {
   $migrations = Get-ChildItem -LiteralPath 'supabase/migrations' -Filter '*.sql' | Sort-Object Name
   if ($Upgrade) { $migrations = $migrations | Where-Object { $_.Name -lt '20261205172520_institutional_management.sql' } }
   if ($AcademicUpgrade) { $migrations = $migrations | Where-Object { $_.Name -lt '20261205182400_student_academic_profile.sql' } }
+  if ($PredictionUpgrade) { $migrations = $migrations | Where-Object { $_.Name -lt '20261206090233_performance_prediction.sql' } }
   $migrations | Copy-Item -Destination (Join-Path $supabase 'migrations')
 
   $attempted = $true
@@ -109,7 +113,8 @@ fs.writeFileSync(path, "// Generated from the local public schema by Supabase CL
   if ($Upgrade) {
     node --test tests/institutional/upgrade.mjs
     if ($LASTEXITCODE -ne 0) { throw 'The isolated upgrade checks failed.' }
-  } elseif ($AcademicUpgrade) {
+  } elseif ($AcademicUpgrade -or $PredictionUpgrade) {
+    $env:INTELLILEARN_TEST_PREDICTION_UPGRADE = if ($PredictionUpgrade) { '1' } else { '0' }
     node --test tests/academics/upgrade.mjs
     if ($LASTEXITCODE -ne 0) { throw 'The isolated academic upgrade checks failed.' }
   } elseif ($Academics) {

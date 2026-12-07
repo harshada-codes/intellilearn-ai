@@ -2,7 +2,7 @@
 0. Approve foundation decisions; create private Git repo; scaffold Next.js without overwriting docs; initialize local Supabase.
 1. FR-01 auth/roles; institutional hierarchy; verify access controls.
 2. FR-02 academic profile and historical enrollment/records; FR-16 dashboard shells for all roles.
-3. FR-05 dataset/target/model/evaluation and real inference; FR-06 normalization, weak-area ranking.
+3. FR-05 dataset-independent infrastructure, then separately approved institutional dataset acquisition, pilot selection, model evaluation and activation. FR-06 is a separate milestone.
 4. FR-07 Gemini tutor; FR-03 roadmaps; FR-04 personalized learning.
 5. FR-08 skills; FR-09 career guidance; FR-10 projects.
 6. FR-11 hackathons; FR-12 internships; FR-14 company knowledge; FR-13 placement.

@@ -65,3 +65,14 @@ The capture directory contains public entry screens (01-02), all five role overv
 The refinement reuses the isolated academic and dashboard screenshot runner. The current output is in `.artifacts/fr-16/refined` and the original captures remain in the parent directory. The browser coverage checks password visibility, submission and disabled state, immediate primary-action colors after theme changes, hover and focus styling, and modal drawer keyboard isolation and focus return. It compares the new dashboard values to the isolated published data and role-scoped counts.
 
 The refined academic/dashboard suite passed 9/9 with zero axe violations in the scanned Chromium views. A focused check verified the public and sign-in pages at mobile widths, including sign-in reflow at 320 CSS px and the pending and recovery button states. The 22 refined screenshots include those mobile samples. See the [refinement results](PROGRESS.md#fr-16-refinement-on-2026-12-06).
+
+## FR-05 infrastructure verification
+
+```powershell
+.\ml\.venv\Scripts\python.exe -m pytest -q ml/tests
+$env:INTELLILEARN_TEST_PRODUCTION = '1'
+.\tests\authentication\run.ps1 -Academics
+.\tests\authentication\run.ps1 -PredictionUpgrade
+```
+
+Python exercises validated inputs, cutoff and normalization, distinct missing and zero observations, grouped chronological holdout, baselines, artifact verification and private service authentication. Isolated Next.js tests exercise ownership, role and session denial, invalid API requests, window and assessment compatibility, unavailable and insufficient-data states, protected history and correction, refusal to activate a software fixture and private service failure. Chromium covers both prediction pages, existing dashboard regressions, axe checks and browser asset and document scans for server credentials. The runner performs fresh migration replay, database advisors and cleanup. The upgrade path checks that pre-existing Administrator, institutional and academic data and audit history survive the migration. [Actual verification results](PROGRESS.md)

@@ -967,6 +967,39 @@ export type Database = {
                     "id": string;
                 }[];
             };
+            "prediction_admin": {
+                Args: {
+                    "p_action": string;
+                    "p_actor": string;
+                    "p_input": Json;
+                    "p_request"?: string;
+                    "p_session": string;
+                };
+                Returns: Json;
+            };
+            "prediction_save": {
+                Args: {
+                    "p_actor": string;
+                    "p_digest": string;
+                    "p_estimate": number;
+                    "p_factors": Json;
+                    "p_model": string;
+                    "p_registration": string;
+                    "p_request": string;
+                    "p_session": string;
+                    "p_window": string;
+                };
+                Returns: string;
+            };
+            "prediction_student": {
+                Args: {
+                    "p_actor": string;
+                    "p_prepare"?: boolean;
+                    "p_registration"?: string;
+                    "p_session": string;
+                };
+                Returns: Json;
+            };
         };
         Enums: {
             [_ in never]: never;

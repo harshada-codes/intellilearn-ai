@@ -92,5 +92,17 @@ All POST operations require the configured origin and strict JSON no larger than
 
 ## Proposed later contracts
 
-Candidate routes (not final): POST /api/predictions; GET /api/predictions; GET /api/weak-areas; GET /api/dashboard; POST /api/roadmaps; GET /api/learning-recommendations; POST /api/tutor/messages; POST /api/skill-gaps; GET /api/career-recommendations; GET /api/project-recommendations; GET /api/hackathons; GET /api/internships; GET /api/placements; GET /api/companies; GET /api/growth; GET /api/journey.
-Private ML service proposed POST /predict with validated feature vector/model version; response predicted score, target, model version; no personal identifiers needed. Exact payloads, auth, resource IDs, filters and write policies must be specified at each milestone. No prediction if missing model or insufficient inputs.
+Candidate routes (not final): GET /api/weak-areas; GET /api/dashboard; POST /api/roadmaps; GET /api/learning-recommendations; POST /api/tutor/messages; POST /api/skill-gaps; GET /api/career-recommendations; GET /api/project-recommendations; GET /api/hackathons; GET /api/internships; GET /api/placements; GET /api/companies; GET /api/growth; GET /api/journey.
+
+## FR-05 prediction contracts
+
+| Endpoint | Authorization and contract |
+| --- | --- |
+| `GET /api/predictions` | Active Student. Lists owned current subject registrations and eligible historical registrations with forecasts. With `registrationId=<uuid>`, returns `{ status, cutoff, modelAvailable, history }` for one owned registration. Another Student's ID and an unknown ID both return `404`. |
+| `POST /api/predictions` | Active Student, same origin, rate-limited JSON `{ registrationId, requestId }`. The server resolves the window, source revisions and model. Returns the updated projection and history or an unavailable state. A conflicting retry or changed snapshot returns `409`. Dependency failures return `503`. |
+| `POST /api/predictions/models` | Active Administrator, same origin and rate-limited. Requires `action`, `requestId` and `reference`. `stage`, `activate` and `retire` take `modelVersion`. `window` takes division, subject, regime, IST cutoff and closing times, assessment map and feature policy. `window_retire` takes `windowId`. An artifact incompatible with the scope or ineligible for institutional activation is rejected. |
+| `POST /v1/predict` | Private authenticated FastAPI contract. `contractVersion`, `featureSchema`, `target`, `modelVersion`, `manifestSha256`, model scope and bounded observations. Output is an estimate and safe coverage factors, or an abstention. |
+| `GET /v1/models/{version}` | Private authenticated model inspection for trusted server-side staging and activation. Verifies the exact artifact and returns its manifest, digest and independent operational eligibility. |
+| `GET /health/live`, `GET /health/ready` | Private local service probes. Readiness requires a service credential and returns `503` while no cleared artifact can load. |
+
+`modelAvailable` records a compatible active version in the database. Service readiness is evaluated independently. History carries `id`, `created_at`, `cutoff`, `version`, `estimate` and `factors`. An estimate and its factors are null when provenance is superseded. The infrastructure guide records Student states and the deferred Teacher contract. [Setup, statuses and handoff](PERFORMANCE_PREDICTION_INFRASTRUCTURE.md#teacher-integration-contract-for-vivek)
