@@ -1,7 +1,11 @@
 import { requireAcademicPage } from "@/features/academics/server";
 import { AdministratorAcademics } from "@/features/academics/administrator";
+import { ActionLink } from "@/components/ui/primitives";
 
 export default async function Page() {
   await requireAcademicPage("administrator");
-  return <AdministratorAcademics />;
+  return <>
+    <ActionLink className="self-start" href="/account/administrator/weak-area-targets">Manage weak area targets</ActionLink>
+    <AdministratorAcademics />
+  </>;
 }

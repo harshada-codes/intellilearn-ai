@@ -76,3 +76,7 @@ $env:INTELLILEARN_TEST_PRODUCTION = '1'
 ```
 
 Python exercises validated inputs, cutoff and normalization, distinct missing and zero observations, grouped chronological holdout, baselines, artifact verification and private service authentication. Isolated Next.js tests exercise ownership, role and session denial, invalid API requests, window and assessment compatibility, unavailable and insufficient-data states, protected history and correction, refusal to activate a software fixture and private service failure. Chromium covers both prediction pages, existing dashboard regressions, axe checks and browser asset and document scans for server credentials. The runner performs fresh migration replay, database advisors and cleanup. The upgrade path checks that pre-existing Administrator, institutional and academic data and audit history survive the migration. [Actual verification results](PROGRESS.md)
+
+## FR-06 weak area verification
+
+The existing academic suite exercises FR-06 with FR-05 disconnected. The separate upgrade run compares the pre-FR-06 Administrator, academic records, audit and forecast history. Both use disposable local projects. [Commands, checks and manual workflow](WEAK_AREA_DETECTION.md#verification)

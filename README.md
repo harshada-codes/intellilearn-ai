@@ -142,3 +142,7 @@ The FR-16 refinement adds an introductory landing page, password visibility, com
 Students can check availability per subject and review their eligible forecast history. Administrators can manage verified prediction windows and trusted model versions. The application reports model unavailability until an approved institutional model is validated and activated.
 
 [Windows Python setup and application integration](docs/PERFORMANCE_PREDICTION_INFRASTRUCTURE.md) · [Institutional dataset specification](docs/PERFORMANCE_PREDICTION_DATASET.md) · [Verification](docs/PROGRESS.md)
+
+## FR-06 weak area detection
+
+An Administrator can configure a verified benchmark and target for a subject offering from **Student academic management**. The **Weak areas** Student page shows current released benchmark performance, gaps and evidence availability. FR-06 runs independently of the FR-05 inference service. [Local workflow, API and Teacher handoff](docs/WEAK_AREA_DETECTION.md)

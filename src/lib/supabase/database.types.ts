@@ -1000,6 +1000,34 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            "weak_area_results": {
+                Args: {
+                    "p_actor": string;
+                    "p_assignment"?: string;
+                    "p_registration"?: string;
+                    "p_session": string;
+                };
+                Returns: Json;
+            };
+            "weak_area_target_change": {
+                Args: {
+                    "p_action": string;
+                    "p_actor": string;
+                    "p_input": Json;
+                    "p_request": string;
+                    "p_session": string;
+                };
+                Returns: string;
+            };
+            "weak_area_targets": {
+                Args: {
+                    "p_actor": string;
+                    "p_division": string;
+                    "p_session": string;
+                    "p_subject": string;
+                };
+                Returns: Json;
+            };
         };
         Enums: {
             [_ in never]: never;

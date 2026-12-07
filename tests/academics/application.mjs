@@ -7,6 +7,7 @@ import { verifyDashboardBrowser } from "../dashboards/browser.mjs";
 import { withBrowser } from "../institutional/browser.mjs";
 import { BrowserSession, dayOffset, fixtureAccount, literal, localDate, login, rawSession, startApplication } from "../institutional/fixtures.mjs";
 import { isolatePredictionTransport, verifyPredictionApplication } from "../predictions/application.mjs";
+import { teacherWeakAreaUrl, verifyWeakAreaApplication } from "../weak-areas/application.mjs";
 
 const adminRole = "administrator";
 const teacherRole = "teacher";
@@ -79,7 +80,7 @@ test("FR-02 academic profile through Next.js, Auth, PostgreSQL and PostgREST", {
   const wrongAssignment = allocate(stranger, otherDivision, topic);
   const inactiveAssignment = allocate(teacher, division, elective, session, "false");
   const historicalAssignment = allocate(teacher, historicDivision, topic, historicalSession);
-  let profile, peerProfile, enrollment, peerEnrollment, registration, peerRegistration, assessment, mark, absence, unavailable, daily, zeroDay, result;
+  let profile, peerProfile, enrollment, peerEnrollment, registration, peerRegistration, electiveRegistration, electiveAssignment, assessment, mark, absence, unavailable, daily, zeroDay, result;
 
   await t.test("Seven tables, direct grants and role checks", async () => {
     const shape = JSON.parse(sql("select jsonb_agg(relname order by relname) from pg_class where relnamespace='public'::regnamespace and relrowsecurity and relname in ('student_profiles','student_enrollments','enrollment_subjects','assessments','academic_records','attendance_records','enrollment_results');"));
@@ -127,7 +128,7 @@ test("FR-02 academic profile through Next.js, Auth, PostgreSQL and PostgREST", {
     await write(adminBrowser, adminRole, "registration_create", { target: enrollment, subjectId: wrongSemester }, 400);
     registration = (await write(adminBrowser, adminRole, "registration_create", { target: enrollment, subjectId: topic })).id;
     peerRegistration = (await write(adminBrowser, adminRole, "registration_create", { target: peerEnrollment, subjectId: topic })).id;
-    await write(adminBrowser, adminRole, "registration_create", { target: enrollment, subjectId: elective });
+    electiveRegistration = (await write(adminBrowser, adminRole, "registration_create", { target: enrollment, subjectId: elective })).id;
     await write(adminBrowser, adminRole, "registration_create", { target: enrollment, subjectId: topic }, 409);
     await peerBrowser.json(namespace + "student/registrations?scope=" + enrollment, 404);
     assert.deepEqual((await studentRaw.from("student_enrollments").select("id")).data, [{ id: enrollment }]);
@@ -287,7 +288,7 @@ test("FR-02 academic profile through Next.js, Auth, PostgreSQL and PostgREST", {
     }));
 
   await t.test("FR-16 dashboards preserve role scopes and render authorized operational data", async () => {
-    const electiveAssignment = allocate(coTeacher, division, elective);
+    electiveAssignment = allocate(coTeacher, division, elective);
     const noSessions = subject("FR16-ZERO");
     const noSessionsAssignment = allocate(coTeacher, division, noSessions);
     const noSessionsRegistration = (await write(adminBrowser, adminRole, "registration_create", { target: enrollment, subjectId: noSessions })).id;
@@ -360,6 +361,18 @@ test("FR-02 academic profile through Next.js, Auth, PostgreSQL and PostgREST", {
     verifyPredictionApplication({ adminBrowser, teacherBrowser, studentBrowser, peerBrowser, studentRaw,
       placement, recruiter, pending, suspended, registration, peerRegistration, division, topic, absence, predictionTransport }));
 
+  await t.test("FR-06 benchmarks, configuration, publication, subject ranking, assignment scope and browser flows", async () => {
+    predictionTransport.disconnect();
+    await verifyWeakAreaApplication({
+      adminBrowser, teacherBrowser, strangerBrowser, electiveBrowser: coBrowser, studentBrowser, peerBrowser, studentRaw, teacherRaw,
+      deniedBrowsers: await Promise.all([placement, recruiter, pending, suspended].map(({ credentials }) => login(credentials))),
+      division, topic, elective, registration, electiveRegistration, peerRegistration, assignment, wrongAssignment, electiveAssignment,
+      inactiveAssignment, historicalAssignment, assessment, mark, absence, unavailable, observed,
+      write: (role, action, body) => write(role === adminRole ? adminBrowser : coBrowser, role, action, body),
+      list: (role, resource, scope) => list(adminBrowser, role, resource, scope),
+    });
+  });
+
   await t.test("Concurrent corrections, audit rollback, re-release and historical transfer", async () => {
     const released = (await list(teacherBrowser, teacherRole, "marks", assignment)).find(({ id }) => id === mark);
     const edit = { assignmentId: assignment, observation: "scored", obtainedMarks: "9", reason: "Verified correction" };
@@ -397,6 +410,8 @@ test("FR-02 academic profile through Next.js, Auth, PostgreSQL and PostgREST", {
     const history = await list(studentBrowser, studentRole, "enrollments");
     assert.deepEqual(history.map(({ status, semester }) => [status, semester]), [["current", 2], ["ended", 1]]);
     assert.equal((await list(teacherBrowser, teacherRole, "roster", assignment)).length, 0);
+    await teacherBrowser.json(teacherWeakAreaUrl(assignment, registration), 404);
+    assert.equal((await studentBrowser.json("/api/weak-areas", 200)).status, "no_registrations");
     assert.ok((await list(studentBrowser, studentRole, "registrations", enrollment)).some(({ id }) => id === registration));
     assert.ok((await list(studentBrowser, studentRole, "marks", enrollment)).some(({ id }) => id === mark));
     await change(teacherBrowser, teacherRole, "mark_correct", { ...corrected, revision: 4 }, edit, 403);
@@ -418,9 +433,11 @@ test("FR-02 academic profile through Next.js, Auth, PostgreSQL and PostgREST", {
     await adminBrowser.json("/api/auth/suspend", 200, { body: { target: student.id, confirmed: true, requestId: randomUUID() } });
     await studentBrowser.json(namespace + "student/profile", 403);
     await studentBrowser.json("/api/predictions?registrationId=" + registration, 403);
+    await studentBrowser.json("/api/weak-areas", 403);
     assert.deepEqual((await studentRaw.from("academic_records").select("id")).data, []);
     assert.deepEqual((await studentRaw.from("student_profiles").select("id")).data, []);
     await teacherBrowser.json("/api/auth/logout", 200, { body: {} });
     await teacherBrowser.json(namespace + "teacher/allocations", 401);
+    await teacherBrowser.json(teacherWeakAreaUrl(assignment, registration), 401);
   });
 });

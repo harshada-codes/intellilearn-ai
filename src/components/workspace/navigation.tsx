@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
-import { BookOpen, Building2, ChartLine, ChevronDown, ChevronRight, ClipboardList, House, Menu, Users, X, type LucideIcon } from "lucide-react";
+import { BookOpen, Building2, ChartLine, ChevronDown, ChevronRight, ClipboardList, House, Menu, Target, Users, X, type LucideIcon } from "lucide-react";
 import { AuthForm } from "@/features/auth/form";
 import { roleLabels, rolePaths, type Role } from "@/features/auth/paths";
 import { sections } from "@/features/institution/model";
@@ -16,6 +16,7 @@ type NavItem = { href: string; label: string; icon: LucideIcon };
 const roleNavigation: Record<Role, readonly NavItem[]> = {
   student: [
     { href: "/account/student/academics", label: "Academic profile", icon: BookOpen },
+    { href: "/account/student/weak-areas", label: "Weak areas", icon: Target },
     { href: "/account/student/predictions", label: "Performance prediction", icon: ChartLine },
   ],
   teacher: [
