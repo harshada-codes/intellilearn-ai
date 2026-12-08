@@ -110,3 +110,7 @@ Student results, Administrator target versions and assignment-scoped Teacher res
 | `GET /health/live`, `GET /health/ready` | Private local service probes. Readiness requires a service credential and returns `503` while no cleared artifact can load. |
 
 `modelAvailable` records a compatible active version in the database. Service readiness is evaluated independently. History carries `id`, `created_at`, `cutoff`, `version`, `estimate` and `factors`. An estimate and its factors are null when provenance is superseded. The infrastructure guide records Student states and the deferred Teacher contract. [Setup, statuses and handoff](PERFORMANCE_PREDICTION_INFRASTRUCTURE.md#teacher-integration-contract-for-vivek)
+
+## FR-07 Tutor
+
+Tutor conversation, message and context endpoints are available to the approved local Student pilot. They use live session checks, private responses, ownership checks and same-origin mutations. [Implemented API contracts](AI_TUTOR.md#routes)

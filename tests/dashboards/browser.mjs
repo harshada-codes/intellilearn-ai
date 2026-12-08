@@ -119,7 +119,7 @@ export async function verifyDashboardBrowser({ admin, teacher, student, peer, pl
     for (const visible of ["7.25", "3.2", "Fixture skill", "0 / 40.5", "Division A"]) assert.ok(studentText.includes(visible));
     assert.ok(!studentText.includes("Fixture Academic peer"));
     assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('aside nav a')).map(link => link.innerText)"),
-      ["Overview", "Academic profile", "Weak areas", "Performance prediction"]);
+      ["Overview", "Academic profile", "Weak areas", "AI Tutor", "Performance prediction"]);
     const profileAction = 'main header a[href="/account/student/academics"]';
     const buttonState = () => evaluate("(() => { const link = document.querySelector(" + JSON.stringify(profileAction) +
       "); const style = getComputedStyle(link); return [style.color, style.backgroundColor, style.opacity, style.outlineStyle]; })()");
