@@ -96,7 +96,9 @@ Candidate routes (not final): GET /api/dashboard; POST /api/roadmaps; GET /api/l
 
 ## FR-06 weak area contracts
 
-Student results, Administrator target versions and assignment-scoped Teacher results use the shared FR-06 projection. [Routes, response schema, status and error codes](WEAK_AREA_DETECTION.md#shared-api-and-teacher-integration-for-vivek)
+Student results, Administrator target versions and assignment-scoped Teacher results use the shared FR-06 projection. [Routes, response schema, status and error codes](WEAK_AREA_DETECTION.md#shared-api-and-teacher-integration)
+
+The Teacher roster, analytics and weak-area workspace pages combine the existing authorized academic readers and FR-06 Teacher reader on the server. Request parameters select a current owned allocation before any academic read. Each existing API and database check also applies to requests made independently of the workspace. [Teacher methodology and view contract](TEACHER_ANALYTICS.md#authorization-and-api)
 
 ## FR-05 prediction contracts
 

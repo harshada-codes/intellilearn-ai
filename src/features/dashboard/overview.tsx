@@ -10,6 +10,8 @@ import { roleLabels, rolePaths } from "@/features/auth/paths";
 import type { Identity } from "@/features/auth/server";
 import { isUuid } from "@/features/auth/validation";
 import { sections } from "@/features/institution/model";
+import { teacherViewHref, teacherViews } from "@/features/teacher-analytics/model";
+import { academicAllocation } from "@/features/teacher-analytics/server";
 import { academicProfile, academicRows, administratorSummary, readSection, type Read } from "./data";
 import { ownDisplayName } from "./identity";
 
@@ -187,7 +189,8 @@ async function StudentEnrollment({ identity, scope }: { identity: Identity; scop
 export async function TeacherOverview({ identity, selectedId }: { identity: Identity; selectedId?: string }) {
   const retry = rolePaths.teacher;
   const allocations = await readSection(academicRows(identity, "teacher", "allocations"));
-  const selected = isUuid(selectedId) && allocations.ok ? allocations.data.items.find((row) => row.id === selectedId) : undefined;
+  const selection = isUuid(selectedId) ? await readSection(academicAllocation(identity, selectedId)) : undefined;
+  const selected = selection?.ok ? selection.data : undefined;
   const scope = selected ? rowText(selected, "id") : undefined;
   const [roster, marks, attendance] = await Promise.all([
     scope ? readSection(academicRows(identity, "teacher", "roster", scope)) : undefined,
@@ -232,6 +235,12 @@ export async function TeacherOverview({ identity, selectedId }: { identity: Iden
           {selectedId !== undefined && !selected && allocations.ok && <Notice tone="attention">The requested allocation is unavailable.</Notice>}
           {selected && roster ? <>
             <p className="text-sm font-medium">{rowText(selected, "code")} · {rowText(selected, "name")} · Division {rowText(selected, "label")}</p>
+            <nav aria-label="Allocation insights" className="flex flex-wrap gap-2">
+              {(["roster", "analytics", "weak-areas"] as const).map((view) =>
+                <ActionLink key={view} href={teacherViewHref(view, { allocation: selected.id })}>
+                  {teacherViews[view]}
+                </ActionLink>)}
+            </nav>
             <SectionContent result={roster} retry={retry + "?allocation=" + rowText(selected, "id") + "#roster"}>{(list) => list.items.length ? <>
               <DataTable caption="Registered students in the selected allocation" headings={["Student", "Roll number"]}>
                 {list.items.slice(0, previewLimit).map((row) => <tr key={rowText(row, "id")}>

@@ -138,3 +138,14 @@ Developer approval is pending for recommendations based on the existing FR-06 ra
 - Approved on-demand use of the exact FR-06 ranks and provenance, optional maintenance and evidence-neutral general revision, and the two approved subject-level activity templates. FR-04 has no dependency on Gemini or an activated prediction model.
 - Approved plans of up to seven IST dates, Student-selected daily minutes and block duration, one active plan, explicit replacement confirmation, completion and undo during eligible current plans, stale-state explanations, and retained private history for the examination pilot. Production retention and storage limits require subsequent review.
 - Approved the three private tables, owner-only Student operations, audited Administrator resource verification, and the API and workspace scope. Resource curation requires genuine verified sources. The existing General-mode Tutor entry preserves the adult pilot, tier and context decisions. [Implemented workflow and contracts](PERSONALIZED_LEARNING.md)
+
+## Teacher academic analytics Phase A proposal on 2026-12-08
+
+- The developer returned the project to a single-developer approach. Harshada now owns both modules, shared architecture, database migrations, security and final integration on `feature/teacher-analytics-integration`. This supersedes the earlier division of responsibilities. Vivek’s branch requires separate review before any modification or merge.
+- Developer approval is pending for released-only analytics and workspace scope, institutionally verified assessment comparability, the optional assignment-level FR-06 summary and examination data availability. FR-05 Teacher access remains deferred. [Phase A proposal](TEACHER_ANALYTICS_PROPOSAL.md#decisions-for-developer-approval)
+
+## Teacher academic analytics approval on 2026-12-08
+
+- Approved released-only analytics for current authorized assignments, exact-sitting marks comparisons, raw marks and attendance denominators, Student and offering summaries, and existing workspace themes. Use dated scores because a verified comparable assessment series is unavailable.
+- Approved assignment-level counts and individual FR-06 findings through the existing scoped engine. Preserve the existing publication and authorization rules. The initial implementation adds no migrations, endpoints or dependencies. FR-05 Teacher access remains deferred.
+- Genuine examination records remain unconfirmed. Preserve the working local stack and use a separate disposable local stack for labelled illustrative verification. Preparing a persistent combined examination environment is a separate milestone. [Implementation and walkthrough](TEACHER_ANALYTICS.md)

@@ -10,6 +10,7 @@ import { BrowserSession, dayOffset, fixtureAccount, literal, localDate, login, r
 import { verifyLearningApplication } from "../personalized-learning/application.mjs";
 import { isolatePredictionTransport, verifyPredictionApplication } from "../predictions/application.mjs";
 import { teacherWeakAreaUrl, verifyWeakAreaApplication } from "../weak-areas/application.mjs";
+import { verifyTeacherAnalytics } from "./teacher-analytics.mjs";
 
 const adminRole = "administrator";
 const teacherRole = "teacher";
@@ -471,6 +472,16 @@ test("FR-02 academic profile through Next.js, Auth, PostgreSQL and PostgREST", {
     assert.throws(() => sql("update public.teacher_assignments set teacher_id=" + literal(stranger.id) + " where id=" + literal(assignment) + ";"), /referenced_record/);
     assert.throws(() => sql("delete from public.student_profiles where id=" + literal(profile) + ";"), /foreign key constraint/);
   });
+
+  await t.test("Teacher analytics uses released assignment records and the shared FR-06 engine", () =>
+    verifyTeacherAnalytics({
+      admin: adminBrowser, teacher: teacherBrowser, stranger: strangerBrowser, student: studentBrowser,
+      first, last, observed, division, otherAssignment: wrongAssignment, historicalAssignment,
+      otherRegistration: peerRegistration, createSubject: subject, insert,
+      allocate: (subjectId) => allocate(teacher, division, subjectId),
+      allocateAs: (actor, subjectId) => allocate(actor, division, subjectId),
+      write: (role, action, body) => write(role === adminRole ? adminBrowser : teacherBrowser, role, action, body),
+    }));
 
   await t.test("Same-token suspension and revocation remove academic access", async () => {
     await adminBrowser.json("/api/auth/suspend", 200, { body: { target: student.id, confirmed: true, requestId: randomUUID() } });

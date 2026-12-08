@@ -33,7 +33,9 @@ The migration creates no physical `weak_areas` table. Live results join the scop
 | Active Teacher | Read one registration within an owned active assignment for the exact subject, division and current academic session. Match the Student's current roster registration and release status. |
 | Other callers | Access denied. Applies to Recruiters, Placement Officers, signed-out, pending, suspended, revoked and OTP-only callers. |
 
-## Shared API and Teacher integration for Vivek
+<a id="shared-api-and-teacher-integration-for-vivek"></a>
+
+## Shared API and Teacher integration
 
 | Method and route | Request and response |
 | --- | --- |
@@ -53,7 +55,7 @@ The shared result has `registrationId`, `enrollmentId`, `subjectId`, `subjectCod
 
 `observedPercent`, `targetPercent` and `gapPercentagePoints` are decimal strings or null for unavailable values. A tiny positive gap may display as `0.00` while `status` is `weak`. Display `<0.01 pp` in that case. `rank` is null outside the ranked Student list. `target` carries `id`, `kind`, `version` and `effectiveFrom`. `benchmark` carries `id`, `revision`, `title`, `type`, `assessedOn` and `maximumMarks`. `evidence` carries the released mark fields `id`, `revision`, `earnedMarks`, `observation` and `releasedAt`. Target, benchmark and evidence are nullable. Explicit released absence and unavailable marks have a null `earnedMarks`. Use `status` and `reason` directly when rendering or filtering.
 
-Errors use `{error:{code,message}}`. `400` rejects invalid inputs, `401` requires authentication, and `403` denies role or origin. Unknown and out-of-scope IDs share `404 weak_area_not_found`. Target edit conflicts return `409`, including stale revision and overlapping effective intervals. Dependency failures return `503 weak_areas_unavailable` or the existing Auth error. An eligible assignment whose registration has no released evidence receives the status above with a `200`. Recheck the authorized endpoint after assignment, placement, release or target changes. Harshada owns this shared contract and Vivek owns its Teacher presentation.
+Errors use `{error:{code,message}}`. `400` rejects invalid inputs, `401` requires authentication, and `403` denies role or origin. Unknown and out-of-scope IDs share `404 weak_area_not_found`. Target edit conflicts return `409`, including stale revision and overlapping effective intervals. Dependency failures return `503 weak_areas_unavailable` or the existing Auth error. An eligible assignment whose registration has no released evidence receives the status above with a `200`. Recheck the authorized endpoint after assignment, placement, release or target changes. Harshada owns the shared contract and the Teacher presentation. The Teacher workspace uses the existing engine for both individual findings and assignment-level status counts. [Teacher integration](TEACHER_ANALYTICS.md)
 
 ## Future consumers
 

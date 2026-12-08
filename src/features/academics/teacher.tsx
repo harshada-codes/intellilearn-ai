@@ -22,6 +22,10 @@ export function TeacherAcademics({ initial }: { initial?: AcademicRow }) {
       {assignment && <p className={muted}>{assignment.name} · {placementLabel(assignment)}</p>}
     </section>
     {assignment && <div key={scope} className="space-y-4">
+      <nav aria-label="Record management" className="flex flex-wrap gap-2">
+        <a className="ui-button" href="#manage-marks">Marks management</a>
+        <a className="ui-button" href="#manage-attendance">Attendance management</a>
+      </nav>
       <section className={panel}>
         <h2 className="text-lg font-semibold">Registered students</h2>
         <CollectionView role={role} resource="roster" scope={scope} revision={revision} empty="No current registrations for this subject.">
@@ -32,7 +36,8 @@ export function TeacherAcademics({ initial }: { initial?: AcademicRow }) {
             </tr>)}
           </ResponsiveTable>}
         </CollectionView>
-        <div className="grid items-start gap-2 lg:grid-cols-2">
+      </section>
+      <div id="manage-marks" className="space-y-3">
         <Disclosure label="Record marks">
           <AcademicForm role={role} action="mark_enter" label="Save marks for review" onSaved={onSaved}
             toBody={(form) => ({ target: form.get("registrationId"), assignmentId: scope, ...formValues(form, "assessmentId", "observation", "obtainedMarks") })}>
@@ -41,6 +46,9 @@ export function TeacherAcademics({ initial }: { initial?: AcademicRow }) {
             <MarkFields />
           </AcademicForm>
         </Disclosure>
+        <AcademicRecords role={role} kind="marks" scope={scope} revision={revision} onSaved={onSaved} />
+      </div>
+      <div id="manage-attendance" className="space-y-3">
         <Disclosure label="Record attendance">
           <AcademicForm role={role} action="attendance_enter" label="Save attendance for review" onSaved={onSaved}
             toBody={(form) => ({ target: form.get("registrationId"), assignmentId: scope, attendedOn: form.get("attendedOn"), ...attendanceValues(form) })}>
@@ -49,10 +57,8 @@ export function TeacherAcademics({ initial }: { initial?: AcademicRow }) {
             <AttendanceFields />
           </AcademicForm>
         </Disclosure>
-        </div>
-      </section>
-      <AcademicRecords role={role} kind="marks" scope={scope} revision={revision} onSaved={onSaved} />
-      <AcademicRecords role={role} kind="attendance" scope={scope} revision={revision} onSaved={onSaved} />
+        <AcademicRecords role={role} kind="attendance" scope={scope} revision={revision} onSaved={onSaved} />
+      </div>
     </div>}
   </>;
 }
