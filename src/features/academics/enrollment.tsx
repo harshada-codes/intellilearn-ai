@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AcademicForm, AcademicPicker, CollectionView, Disclosure, Field, Select, formValues, muted, panel, placementLabel, value } from "./controls";
 import type { AcademicRow } from "./model";
 import { AcademicRecords } from "./records";
+import { ProgressionPanel } from "@/features/progression/view";
 
 const rosterLabel = (row: AcademicRow) => row.full_name + " · " + row.enrollment_number;
 const subjectLabel = (row: AcademicRow) => row.code + " · " + row.name;
@@ -139,7 +140,10 @@ export function ManagePlacements({ student, revision, onSaved }: {
             <Disclosure label="Close or transfer placement"><PlacementChange row={row} mode="close" revision={revision} onSaved={onSaved} /></Disclosure>
             <Disclosure label="Void incorrect placement"><PlacementChange row={row} mode="void" revision={revision} onSaved={onSaved} /></Disclosure>
           </>}
-          {selected === row.id && <EnrollmentDetails role="administrator" enrollment={row} revision={revision} onSaved={onSaved} />}
+          {selected === row.id && <>
+            {row.status !== "voided" && <ProgressionPanel role="administrator" scope={value(row, "id")} revision={revision} />}
+            <EnrollmentDetails role="administrator" enrollment={row} revision={revision} onSaved={onSaved} />
+          </>}
         </li>)}</ul>}
       </CollectionView>
     </section>

@@ -16,6 +16,7 @@ type NavItem = { href: string; label: string; icon: LucideIcon };
 const roleNavigation: Record<Role, readonly NavItem[]> = {
   student: [
     { href: "/account/student/academics", label: "Academic profile", icon: BookOpen },
+    { href: "/account/student/progression", label: "Semester progression", icon: ClipboardList },
     { href: "/account/student/weak-areas", label: "Weak areas", icon: Target },
     { href: "/account/student/personalized-learning", label: "Personalized Learning", icon: ListChecks },
     { href: "/account/student/ai-tutor", label: "AI Tutor", icon: MessageCircle },

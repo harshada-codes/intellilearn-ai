@@ -200,3 +200,8 @@ To repeat the isolated checks with Docker Desktop and the pinned CLI available, 
 - The foundation regression passed **32/32**, the institutional regression passed **8/8**, the FR-07 production regression passed **7/7** with the test-only Gemini transport, and the FR-05 Python software suite passed **12/12**. The institutional and Tutor runs each passed their Auth provider probe **1/1**. ESLint, TypeScript, both production builds, documentation checks, and source, browser response and client bundle credential scans passed.
 - The disposable foundation, academic, institutional and Tutor runners replayed all migrations and verified container and volume cleanup. Local database advisors found no issues in the academic, institutional or Tutor stacks. This milestone added no migration, so a new upgrade-preservation run was unnecessary.
 - The working local database was outside the verification run. Genuine examination academic records and a verified Teacher demonstration account remain unconfirmed. The walkthrough describes genuine empty states and an isolated illustrative demonstration.
+
+## 2026-12-09 — FR-03 semester progression
+
+- Added Student semester history, roadmaps and weekly plans, plus an Administrator progression review within Student academic management → Students and enrollments → View academic records. Eligibility remains undetermined until the applicable institutional criteria are verified.
+- Four focused scheduling tests passed, along with targeted ESLint and typecheck. The original Supabase API on port 54321 responded to its health check. On the original app at port 3000, all three unauthenticated role-path requests returned 401 and the Student page redirected to sign-in. Signed-in dashboard workflows remain unverified.

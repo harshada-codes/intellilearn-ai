@@ -108,6 +108,7 @@ export async function StudentOverview({ identity }: { identity: Identity }) {
             <li key={rowText(row, "id")} className="py-2"><Placement row={row} /></li>)}</ul>
           <Preview list={{ ...list, items: history }} href={studentPath} action="View academic history" />
         </> : <EmptyState>No other verified enrollments are available.</EmptyState>}</SectionContent>
+        <ActionLink href="/account/student/progression">View semester progression</ActionLink>
       </Card>
       <Card title="Self-reported information">
         <SectionContent result={profile} retry={retry}>{(data) => <StudentProfile profile={data} />}</SectionContent>

@@ -16,7 +16,7 @@ export function placementLabel(row: AcademicRow) {
   return [row.session, row.branch, "Semester " + row.semester, "Division " + row.label].join(" · ");
 }
 
-function useAcademicData<T>(role: AcademicRole, resource: AcademicResource, scope: string | undefined, revision: number, offset = 0, q = "") {
+export function useAcademicData<T>(role: AcademicRole, resource: AcademicResource | "progression", scope: string | undefined, revision: number, offset = 0, q = "") {
   const params = new URLSearchParams();
   if (scope) params.set("scope", scope);
   if (offset) params.set("offset", String(offset));
@@ -44,7 +44,7 @@ function useAcademicData<T>(role: AcademicRole, resource: AcademicResource, scop
   return { result: result?.key === key ? result : undefined, retry: () => setRetry(retry + 1) };
 }
 
-function Feedback({ waiting, error, retry }: { waiting: boolean; error?: string; retry: () => void }) {
+export function Feedback({ waiting, error, retry }: { waiting: boolean; error?: string; retry: () => void }) {
   if (waiting) return <Skeleton label="Loading academic information…" />;
   if (error) return <Notice tone="danger">{error} <button type="button" className="font-semibold underline" onClick={retry}>Retry</button></Notice>;
   return null;

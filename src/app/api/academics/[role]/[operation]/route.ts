@@ -4,6 +4,7 @@ import { isAcademicRole } from "@/features/academics/model";
 import { missing, readAcademicMutation, readAcademicQuery } from "@/features/academics/validation";
 import { appOrigin } from "@/features/auth/server";
 import { RequestError } from "@/features/auth/validation";
+import { readProgression } from "@/features/progression/server";
 import { readJsonBody } from "@/lib/read-json-body";
 import { requestAuth } from "@/lib/supabase/auth-session";
 
@@ -24,6 +25,10 @@ export async function GET(request: NextRequest, route: Route) {
     const { role, operation } = await route.params;
     if (!isAcademicRole(role)) throw missing();
     const identity = await academicIdentity(auth.client, role);
+    if (operation === "progression" && role !== "teacher") {
+      const data = await readProgression(auth.client, identity, role, request.nextUrl.searchParams);
+      return auth.apply(NextResponse.json({ data }));
+    }
     const query = readAcademicQuery(role, operation, request.nextUrl.searchParams);
     return auth.apply(NextResponse.json({ data: await readAcademics(identity, query) }));
   } catch (error) {
