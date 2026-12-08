@@ -156,3 +156,7 @@ If AI Tutor shows **Tutor conversations could not be loaded**, first check the w
 ## FR-04 Personalized Learning
 
 Students can use **Personalized Learning** to review FR-06 subject priorities, set daily availability, generate a revision plan and track their own study tasks. Administrators can verify and manage resources from **Student academic management**. The feature runs locally with FR-05 offline and uses the existing General-mode Tutor link. [Workflow and examination walkthrough](docs/PERSONALIZED_LEARNING.md#examination-walkthrough)
+
+## Teacher academic analytics
+
+Teachers can search the current roster and review released assessment marks, attendance and FR-06 findings by authorized allocation. Open **Academic analytics** or **Weak area insights** in the Teacher workspace. [Calculation rules, permissions and examination walkthrough](docs/TEACHER_ANALYTICS.md)

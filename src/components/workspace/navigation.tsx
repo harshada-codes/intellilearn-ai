@@ -23,7 +23,10 @@ const roleNavigation: Record<Role, readonly NavItem[]> = {
   ],
   teacher: [
     { href: "/account/teacher/allocations", label: "My allocations", icon: Users },
+    { href: "/account/teacher/roster", label: "Student roster", icon: Users },
     { href: "/account/teacher/academics", label: "Academic records", icon: ClipboardList },
+    { href: "/account/teacher/analytics", label: "Academic analytics", icon: ChartLine },
+    { href: "/account/teacher/weak-areas", label: "Weak area insights", icon: Target },
   ],
   administrator: [
     { href: "/account/administrator/accounts", label: "Manage accounts", icon: Users },

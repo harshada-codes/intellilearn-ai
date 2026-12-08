@@ -98,3 +98,7 @@ npm.cmd run typecheck
 ~~~
 
 The isolated academic production suite exercises the FR-04 routes alongside FR-01/02/05/06/16. The FR-04 cases compare live ranks and evidence with FR-06, test scheduling, zero-minute rest days, plan races and confirmed replacement, task completion and correction, stale evidence, catalog verification, ownership and API denials. Browser coverage walks the Student workspace and Administrator catalog and checks the General-mode Tutor link, responsive layouts, axe and rendered assets. The production runner replays migrations and checks local security advisors and cleanup. The upgrade runner starts with eight pre-FR-04 migrations and compares existing account, institution, academic, audit, FR-06, FR-05 and Tutor rows before and after migration. [Implementation](PERSONALIZED_LEARNING.md) · [Actual results](PROGRESS.md)
+
+## Teacher academic analytics verification
+
+The isolated academic production suite tests the Teacher workspace using labelled illustrative records and checks roster search past the first page, exact-sitting decimal scores and distribution boundaries, attendance coverage and raw denominators, draft exclusion, distinct FR-06 states and private Student API denials. Chromium exercises mobile, tablet and desktop widths across the supported themes with axe scans. The academic runner disables the prediction transport and runs without Gemini credentials for these cases. It verifies cleanup of its local containers and volumes. [Commands and examination walkthrough](TEACHER_ANALYTICS.md#verification)

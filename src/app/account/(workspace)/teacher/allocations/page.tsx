@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { readOffset } from "@/features/auth/validation";
 import { institutionPage, teacherAllocations } from "@/features/institution/server";
+import { teacherViewHref } from "@/features/teacher-analytics/model";
 
 const path = "/account/teacher/allocations";
 
@@ -22,6 +23,9 @@ export default async function Allocations({ searchParams }: { searchParams: Prom
             <h2 className="break-words font-semibold">{subject.code} · {subject.name}</h2>
             <p className="text-sm text-muted">{branch.name} · {semester.yearLevel} · Semester {semester.number} · Division {division.label}</p>
             <p className="text-sm text-muted">{session.name} · {session.startsOn} to {session.endsOn}</p>
+            <Link href={teacherViewHref("roster", { allocation: id })} prefetch={false} className="ui-link">
+              Student roster
+            </Link>
           </li>
         ))}
       </ul>

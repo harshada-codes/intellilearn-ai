@@ -69,6 +69,8 @@ Active Students can request and view forecasts for their own eligible registrati
 
 Students read their own current registered subjects. Administrators manage target configurations and source provenance. Teachers read released results for one current roster registration in their own active assignment. [FR-06 permission matrix](WEAK_AREA_DETECTION.md#data-model-and-access)
 
+The Teacher workspace aggregates only the existing FR-06 results for one eligible assignment. Observed academic analytics uses released marks and attendance within the same assignment boundary. The draft record workflow remains available through Academic records under FR-02. [Teacher authorization and privacy boundaries](TEACHER_ANALYTICS.md#authorization-and-api)
+
 ## FR-04 Personalized Learning
 
 Active Students can read and manage their own eligible plans and tasks. Active Administrators manage the verified subject resource catalog through audited operations. Academic evidence retains the existing publication and role restrictions, and FR-04 plan access is limited to the owning Student. [Permission matrix](PERSONALIZED_LEARNING.md#resource-management-and-access)
