@@ -96,3 +96,7 @@ The four provider requests are consistent with the four completed General-mode r
 ## Future extension
 
 The stateless `generateTutorReply` service accepts an action, bounded same-conversation pairs and a minimal academic projection. FR-04 can reuse these boundaries for approved learning recommendations and practice. FR-17 would require a new Student-approved milestone or summary contract and its own consent and retention rules. Tutor transcripts stay within FR-07. FR-05's Python service is independent.
+
+## FR-04 entry point
+
+The Personalized Learning workspace links to the existing Tutor page without parameters. General mode applies, and users send only through the existing conversation interface. The approved free-demo context and adult allowlist checks still apply. [Examination walkthrough](PERSONALIZED_LEARNING.md#examination-walkthrough)

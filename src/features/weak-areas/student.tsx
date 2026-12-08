@@ -1,16 +1,5 @@
 import { Badge, Card, EmptyState } from "@/components/ui/primitives";
-import { targetKinds, targetTime, type EvidenceReason, type WeakAreaList, type WeakAreaResult } from "./model";
-
-const reasons: Record<EvidenceReason, string> = {
-  no_target: "No applicable target is configured for this subject.",
-  benchmark_unavailable: "The configured benchmark is unavailable. A verified replacement is needed.",
-  benchmark_outside_enrollment: "The benchmark falls outside this enrollment.",
-  benchmark_pending: "The benchmark assessment has not taken place yet.",
-  no_released_mark: "No released mark is available for this benchmark.",
-  absent: "The released record shows absence.",
-  marks_unavailable: "The released record has no mark.",
-  invalid_score: "The released mark is outside the verified assessment scale.",
-};
+import { evidenceReasons, targetKinds, targetTime, type WeakAreaList, type WeakAreaResult } from "./model";
 
 function weakAreaLabel(result: WeakAreaResult) {
   if (result.status === "weak") return "Priority " + result.rank;
@@ -24,7 +13,7 @@ function SubjectResult({ result }: { result: WeakAreaResult }) {
     status === "weak" && Number(gapPercentagePoints) === 0 ? "<0.01 pp" : gapPercentagePoints + " pp";
   return <Card title={result.subjectCode + " · " + result.subjectName}>
     <Badge tone={status === "weak" ? "attention" : status === "target_met" ? "success" : "neutral"}>{weakAreaLabel(result)}</Badge>
-    {reason && <p className="text-sm text-muted">{reasons[reason]}</p>}
+    {reason && <p className="text-sm text-muted">{evidenceReasons[reason]}</p>}
     <dl className="grid gap-3 text-sm sm:grid-cols-3">
       <div><dt className="text-muted">Observed performance</dt><dd className="font-medium">{observedPercent === null ? "Unavailable" : observedPercent + "%"}</dd></div>
       <div><dt className="text-muted">Applicable target</dt><dd className="font-medium">{targetPercent === null ? "Unavailable" : targetPercent + "%"}</dd></div>

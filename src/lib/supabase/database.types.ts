@@ -977,6 +977,26 @@ export type Database = {
                     "id": string;
                 }[];
             };
+            "learning_admin": {
+                Args: {
+                    "p_actor": string;
+                    "p_input": Json;
+                    "p_operation": string;
+                    "p_request"?: string;
+                    "p_session": string;
+                };
+                Returns: Json;
+            };
+            "learning_student": {
+                Args: {
+                    "p_actor": string;
+                    "p_input": Json;
+                    "p_operation": string;
+                    "p_request"?: string;
+                    "p_session": string;
+                };
+                Returns: Json;
+            };
             "prediction_admin": {
                 Args: {
                     "p_action": string;

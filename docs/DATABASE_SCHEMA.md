@@ -118,3 +118,7 @@ The `intellilearn_prediction` schema is outside the exposed Data API. RLS is ena
 ## FR-07 private conversations
 
 The additive Tutor migration creates `ai_conversations`, `ai_messages` and content-free `request_receipts` in the private `intellilearn_tutor` schema. Conversation ownership is tied to an active Student profile. Constraints keep each turn's two messages and request IDs unique within the conversation. RLS and function grants deny direct application roles. The server's narrow RPC checks live ownership and session state, and the scheduled retention function purges expired conversations. [Storage and privacy rules](AI_TUTOR.md#data-privacy-and-failure-behavior)
+
+## FR-04 Personalized Learning
+
+The private `intellilearn_learning` schema stores `study_plans`, `study_tasks` and `learning_resources`. It links owner and enrollment to a plan, a plan and registration to each task, and an exact academic subject to versioned verified resources. The plan retains FR-06 evidence versions and the scheduling inputs. Current recommendations are computed on demand. [Relationships and lifecycle](PERSONALIZED_LEARNING.md#resource-management-and-access)

@@ -128,3 +128,13 @@ Developer approval is pending for a local, adult-only exam pilot using `@google/
 ## FR-07 pilot verification closeout on 2026-12-08
 
 The recorded smoke test verifies live Gemini connectivity within the approved Free-tier, non-personal adult examination pilot. The pilot scope remains General mode. Broader response-quality evaluation and live use of private academic context remain outside this verification. [Manual evidence](AI_TUTOR.md#working-local-smoke-test)
+
+## FR-04 Phase A proposal on 2026-12-08
+
+Developer approval is pending for recommendations based on the existing FR-06 rank, explicit Student availability for a short revision plan, private task completion and plan history, and an Administrator-verified resource catalog. The proposal uses three private tables with live recommendation reads, preserves the General-mode Tutor boundary, and runs independently of FR-05. Confirm the methodology, lifecycle and retention, API, permissions, and genuine resource and examination data sources before Phase B. Harshada owns the Student and shared work. Vivek owns Teacher analytics. [FR-04 proposal and approval decisions](PERSONALIZED_LEARNING_PROPOSAL.md#decisions-required-before-phase-b)
+
+## FR-04 approval on 2026-12-08
+
+- Approved on-demand use of the exact FR-06 ranks and provenance, optional maintenance and evidence-neutral general revision, and the two approved subject-level activity templates. FR-04 has no dependency on Gemini or an activated prediction model.
+- Approved plans of up to seven IST dates, Student-selected daily minutes and block duration, one active plan, explicit replacement confirmation, completion and undo during eligible current plans, stale-state explanations, and retained private history for the examination pilot. Production retention and storage limits require subsequent review.
+- Approved the three private tables, owner-only Student operations, audited Administrator resource verification, and the API and workspace scope. Resource curation requires genuine verified sources. The existing General-mode Tutor entry preserves the adult pilot, tier and context decisions. [Implemented workflow and contracts](PERSONALIZED_LEARNING.md)

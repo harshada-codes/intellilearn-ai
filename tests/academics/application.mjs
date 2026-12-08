@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import process from "node:process";
 import { test } from "node:test";
 import { URL } from "node:url";
 import { origin, secret, sql } from "../authentication/fixtures.mjs";
 import { verifyDashboardBrowser } from "../dashboards/browser.mjs";
 import { withBrowser } from "../institutional/browser.mjs";
 import { BrowserSession, dayOffset, fixtureAccount, literal, localDate, login, rawSession, startApplication } from "../institutional/fixtures.mjs";
+import { verifyLearningApplication } from "../personalized-learning/application.mjs";
 import { isolatePredictionTransport, verifyPredictionApplication } from "../predictions/application.mjs";
 import { teacherWeakAreaUrl, verifyWeakAreaApplication } from "../weak-areas/application.mjs";
 
@@ -34,7 +36,6 @@ function change(browser, role, action, row, fields = {}, status = 200) {
 
 test("FR-02 academic profile through Next.js, Auth, PostgreSQL and PostgREST", { timeout: 360_000 }, async (t) => {
   const predictionTransport = await isolatePredictionTransport(t);
-  await startApplication(t);
   const [admin, teacher, coTeacher, stranger, student, peer, placement, recruiter, pending, suspended, unassigned] = await Promise.all([
     fixtureAccount("Academic administrator", adminRole), fixtureAccount("Academic teacher", teacherRole),
     fixtureAccount("Academic co-teacher", teacherRole), fixtureAccount("Academic other teacher", teacherRole),
@@ -43,6 +44,11 @@ test("FR-02 academic profile through Next.js, Auth, PostgreSQL and PostgREST", {
     fixtureAccount("Academic pending", studentRole, "pending"), fixtureAccount("Academic suspended", studentRole, "suspended"),
     fixtureAccount("Academic unassigned", undefined),
   ]);
+  process.env.INTELLILEARN_TUTOR_ALLOWED_STUDENTS = student.id;
+  process.env.INTELLILEARN_TUTOR_PROVIDER_TIER = "free-demo";
+  process.env.INTELLILEARN_TUTOR_ACADEMIC_CONTEXT = "authorized-paid";
+  process.env.GEMINI_API_KEY = " ";
+  await startApplication(t);
   const sessions = [];
   for (const { credentials } of [admin, teacher, coTeacher, stranger, student, peer]) {
     sessions.push(await login(credentials));
@@ -373,6 +379,42 @@ test("FR-02 academic profile through Next.js, Auth, PostgreSQL and PostgREST", {
     });
   });
 
+  let learningPlan;
+  await t.test("FR-04 recommendations, plans, resource verification, ownership and browser workflows", async () => {
+    const standalone = subject("FR04-FREE");
+    const missing = (await write(adminBrowser, adminRole, "registration_create", { target: enrollment, subjectId: standalone })).id;
+    learningPlan = await verifyLearningApplication({
+      admin: adminBrowser, student: studentBrowser, peer: peerBrowser, studentRaw,
+      denied: [teacherBrowser, ...await Promise.all([placement, recruiter, pending, suspended].map(({ credentials }) => login(credentials)))],
+      missing, insufficient: electiveRegistration,
+      prepareBenchmark: async (code, obtainedMarks) => {
+        const subjectId = subject(code);
+        const assignmentId = allocate(teacher, division, subjectId);
+        const { id: registrationId } = await write(adminBrowser, adminRole, "registration_create", { target: enrollment, subjectId });
+        const { id: assessmentId } = await write(adminBrowser, adminRole, "assessment_create", {
+          divisionId: division, subjectId, assessmentKey: code, assessmentType: "Illustrative quiz",
+          title: "Illustrative " + code + " benchmark", assessedOn: observed, maximumMarks: "50",
+        });
+        const { id: recordId } = await write(teacherBrowser, teacherRole, "mark_enter", {
+          assignmentId, target: registrationId, assessmentId, observation: "scored", obtainedMarks,
+        });
+        await write(adminBrowser, adminRole, "mark_release", { target: recordId, expectedRevision: 1 });
+        await adminBrowser.json("/api/weak-areas/targets", 201, { body: {
+          ...evidence, action: "create", requestId: randomUUID(), divisionId: division, subjectId, assessmentId,
+          assessmentRevision: 1, targetKind: "learning_target", targetPercent: "70", effectiveFrom: null,
+        } });
+        return { subject: subjectId, registration: registrationId, mark: recordId };
+      },
+      correct: (entry) => write(adminBrowser, adminRole, "mark_correct", {
+        target: entry.mark, expectedRevision: 2, observation: "scored", obtainedMarks: "8", reason: "Illustrative correction",
+      }),
+      release: (entry) => write(adminBrowser, adminRole, "mark_release", { target: entry.mark, expectedRevision: 3 }),
+      removeRegistration: (id) => write(adminBrowser, adminRole, "registration_void", {
+        target: id, expectedRevision: 1, reason: "Illustrative registration correction",
+      }),
+    });
+  });
+
   await t.test("Concurrent corrections, audit rollback, re-release and historical transfer", async () => {
     const released = (await list(teacherBrowser, teacherRole, "marks", assignment)).find(({ id }) => id === mark);
     const edit = { assignmentId: assignment, observation: "scored", obtainedMarks: "9", reason: "Verified correction" };
@@ -412,6 +454,7 @@ test("FR-02 academic profile through Next.js, Auth, PostgreSQL and PostgREST", {
     assert.equal((await list(teacherBrowser, teacherRole, "roster", assignment)).length, 0);
     await teacherBrowser.json(teacherWeakAreaUrl(assignment, registration), 404);
     assert.equal((await studentBrowser.json("/api/weak-areas", 200)).status, "no_registrations");
+    if (learningPlan) assert.equal((await studentBrowser.json("/api/personalized-learning/plans/" + learningPlan, 200)).staleReason, "enrollment_changed");
     assert.ok((await list(studentBrowser, studentRole, "registrations", enrollment)).some(({ id }) => id === registration));
     assert.ok((await list(studentBrowser, studentRole, "marks", enrollment)).some(({ id }) => id === mark));
     await change(teacherBrowser, teacherRole, "mark_correct", { ...corrected, revision: 4 }, edit, 403);
@@ -434,6 +477,8 @@ test("FR-02 academic profile through Next.js, Auth, PostgreSQL and PostgREST", {
     await studentBrowser.json(namespace + "student/profile", 403);
     await studentBrowser.json("/api/predictions?registrationId=" + registration, 403);
     await studentBrowser.json("/api/weak-areas", 403);
+    await studentBrowser.json("/api/personalized-learning/recommendations", 403);
+    if (learningPlan) await studentBrowser.json("/api/personalized-learning/plans/" + learningPlan, 403);
     assert.deepEqual((await studentRaw.from("academic_records").select("id")).data, []);
     assert.deepEqual((await studentRaw.from("student_profiles").select("id")).data, []);
     await teacherBrowser.json("/api/auth/logout", 200, { body: {} });
