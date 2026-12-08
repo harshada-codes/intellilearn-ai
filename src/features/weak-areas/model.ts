@@ -8,6 +8,17 @@ export type TargetKind = keyof typeof targetKinds;
 export type EvidenceReason = "no_target" | "benchmark_unavailable" | "benchmark_outside_enrollment" |
   "benchmark_pending" | "no_released_mark" | "absent" | "marks_unavailable" | "invalid_score";
 
+export const evidenceReasons: Record<EvidenceReason, string> = {
+  no_target: "No applicable target is configured for this subject.",
+  benchmark_unavailable: "The configured benchmark is unavailable. A verified replacement is needed.",
+  benchmark_outside_enrollment: "The benchmark falls outside this enrollment.",
+  benchmark_pending: "The benchmark assessment has not taken place yet.",
+  no_released_mark: "No released mark is available for this benchmark.",
+  absent: "The released record shows absence.",
+  marks_unavailable: "The released record has no mark.",
+  invalid_score: "The released mark is outside the verified assessment scale.",
+};
+
 export type WeakAreaResult = {
   registrationId: string;
   enrollmentId: string;

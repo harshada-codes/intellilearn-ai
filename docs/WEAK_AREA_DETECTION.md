@@ -69,3 +69,7 @@ npm.cmd run typecheck
 ```
 
 The production academic suite includes Chromium, accessibility scans, direct protected-operation checks, FR-05 compatibility, clean migration replay and local database advisors. The upgrade suite compares academic records, a fixture Administrator and existing FR-05 history before and after the additive migration. Both runners check disposable container and volume cleanup. [Actual run results](PROGRESS.md)
+
+## FR-04 integration
+
+Personalized Learning consumes the authorized Student list and the existing FR-06 rank. It preserves benchmark, released observation and target versions, and detects stale plan evidence when those inputs change. [Recommendation and scheduling rules](PERSONALIZED_LEARNING.md#recommendations-and-scheduling)

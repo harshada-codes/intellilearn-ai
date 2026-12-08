@@ -15,6 +15,10 @@ function option(row: AdminItem, allowEnded: boolean): Option {
   if ("fullName" in row) return { id: row.id, label: row.fullName + " · " + row.id.slice(0, 8) };
   if ("startsOn" in row) return { id: row.id, label: row.name, disabled: !allowEnded && row.status === "ended" };
   if ("label" in row) return { id: row.id, label: row.label + " · " + row.branch.code + " · Semester " + row.semester.number };
+  if ("archivedAt" in row) return {
+    id: row.id,
+    label: [row.code, row.name, row.branch.code, "Semester " + row.semester.number, ...(row.archivedAt ? ["Archived"] : [])].join(" · "),
+  };
   if ("code" in row) return { id: row.id, label: row.code + " · " + row.name };
   return { id: row.id, label: row.id };
 }

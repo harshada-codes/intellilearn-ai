@@ -8,12 +8,14 @@ import { client, project, secret, sql } from "../authentication/fixtures.mjs";
 import { bootstrapAdministrator, dayOffset, fixtureAccount, literal, localDate, rawSession } from "../institutional/fixtures.mjs";
 
 const predictionUpgrade = process.env.INTELLILEARN_TEST_PREDICTION_UPGRADE === "1";
+const learningUpgrade = process.env.INTELLILEARN_TEST_LEARNING_UPGRADE === "1";
 const tutorUpgrade = process.env.INTELLILEARN_TEST_TUTOR_UPGRADE === "1";
-const weakAreaUpgrade = process.env.INTELLILEARN_TEST_WEAK_AREA_UPGRADE === "1" || tutorUpgrade;
-const milestone = tutorUpgrade ? "FR-07" : weakAreaUpgrade ? "FR-06" : predictionUpgrade ? "FR-05" : "FR-02";
-const migration = tutorUpgrade ? "20261207181309_ai_tutor.sql" : weakAreaUpgrade ? "20261207173653_weak_area_detection.sql" :
+const hasExistingTarget = learningUpgrade || tutorUpgrade;
+const weakAreaUpgrade = process.env.INTELLILEARN_TEST_WEAK_AREA_UPGRADE === "1" || hasExistingTarget;
+const milestone = learningUpgrade ? "FR-04" : tutorUpgrade ? "FR-07" : weakAreaUpgrade ? "FR-06" : predictionUpgrade ? "FR-05" : "FR-02";
+const migration = learningUpgrade ? "20261208101428_personalized_learning.sql" : tutorUpgrade ? "20261207181309_ai_tutor.sql" : weakAreaUpgrade ? "20261207173653_weak_area_detection.sql" :
   predictionUpgrade ? "20261206090233_performance_prediction.sql" : "20261205182400_student_academic_profile.sql";
-const beforeVersionCount = tutorUpgrade ? 7 : weakAreaUpgrade ? 6 : predictionUpgrade ? 5 : 4;
+const beforeVersionCount = learningUpgrade ? 8 : tutorUpgrade ? 7 : weakAreaUpgrade ? 6 : predictionUpgrade ? 5 : 4;
 
 test(`${milestone} upgrade preserves the active Administrator and existing records`, { timeout: 120_000 }, async () => {
   assert.equal(sql("select count(*) from supabase_migrations.schema_migrations;"), String(beforeVersionCount));
@@ -77,7 +79,7 @@ test(`${milestone} upgrade preserves the active Administrator and existing recor
     await academics("attendance_release", attendance, { expectedRevision: 1 });
     const outcome = await academics("result_create", enrollment, { publishedOn: date, sgpa: "5.25", sgpaScaleMax: "10" });
     await academics("result_release", outcome, { expectedRevision: 1 });
-    if (tutorUpgrade) {
+    if (hasExistingTarget) {
       const target = await client(secret).rpc("weak_area_target_change", {
         p_actor: admin.id, p_session: data.claims.session_id, p_action: "create",
         p_request: globalThis.crypto.randomUUID(), p_input: {
@@ -86,6 +88,23 @@ test(`${milestone} upgrade preserves the active Administrator and existing recor
         },
       });
       assert.equal(target.error, null);
+    }
+    if (learningUpgrade) {
+      const studentSession = (await (await rawSession(student.credentials)).scoped.auth.getClaims()).data.claims.session_id;
+      const turnRequest = globalThis.crypto.randomUUID();
+      const call = async (operation, conversation, input) => {
+        const result = await client(secret).rpc("ai_tutor_operation", {
+          p_actor: student.id, p_session: studentSession, p_operation: operation, p_conversation: conversation, p_input: input,
+        });
+        assert.equal(result.error, null);
+        return result.data;
+      };
+      const existingTutor = await call("create", student.id, {
+        requestId: globalThis.crypto.randomUUID(), digest: "a".repeat(64), title: "Illustrative pre-FR-04 conversation",
+      });
+      sql("insert into intellilearn_tutor.ai_messages(conversation_id,request_id,turn,role,status,content,created_at,updated_at,context_used,context_scope) values (" +
+        [existingTutor.conversation.id, turnRequest].map(literal).join(",") +
+        ",1,'user','completed','Illustrative question',now(),now(),'general','general');");
     }
     if (weakAreaUpgrade) {
       // Isolated historical rows exercise migration preservation without activating an FR-05 model.
@@ -108,10 +127,12 @@ test(`${milestone} upgrade preserves the active Administrator and existing recor
       "attendance_records", "enrollment_results"].map((table) => ["public." + table, "to_jsonb(r)"]) : []),
     ...(weakAreaUpgrade ? ["ml_model_versions", "performance_predictions", "prediction_windows"]
       .map((table) => ["intellilearn_prediction." + table, "to_jsonb(r)"]) : []),
-    ...(tutorUpgrade ? [["intellilearn_weak_area.subject_targets", "to_jsonb(r)"]] : []),
+    ...(hasExistingTarget ? [["intellilearn_weak_area.subject_targets", "to_jsonb(r)"]] : []),
+    ...(learningUpgrade ? [["intellilearn_tutor.ai_conversations", "to_jsonb(r)"], ["intellilearn_tutor.ai_messages", "to_jsonb(r)"],
+      ["intellilearn_tutor.request_receipts", "to_jsonb(r)", "student_id, request_id"]] : []),
   ];
-  const snapshot = () => sql("select jsonb_build_array(" + existing.map(([table, value]) =>
-    "(select jsonb_agg(" + value + " order by id) from " + table + " r)").join(",") + ");");
+  const snapshot = () => sql("select jsonb_build_array(" + existing.map(([table, value, order = "id"]) =>
+    "(select jsonb_agg(" + value + " order by " + order + ") from " + table + " r)").join(",") + ");");
   const before = snapshot();
   const workdir = process.env.INTELLILEARN_TEST_WORKDIR;
   assert.equal(basename(workdir), project);
@@ -129,8 +150,15 @@ test(`${milestone} upgrade preserves the active Administrator and existing recor
   push();
   assert.equal(snapshot(), before);
   assert.equal(sql("select count(*) from public.student_profiles;"), predictionUpgrade || weakAreaUpgrade ? "1" : "0");
-  if (weakAreaUpgrade) assert.equal(sql("select count(*) from intellilearn_weak_area.subject_targets;"), tutorUpgrade ? "1" : "0");
+  if (weakAreaUpgrade) assert.equal(sql("select count(*) from intellilearn_weak_area.subject_targets;"), hasExistingTarget ? "1" : "0");
   if (tutorUpgrade) assert.equal(sql("select count(*) from intellilearn_tutor.ai_conversations;"), "0");
+  if (learningUpgrade) {
+    for (const table of ["study_plans", "study_tasks", "learning_resources"]) {
+      assert.equal(sql("select count(*) from intellilearn_learning." + table + ";"), "0");
+    }
+    assert.equal(sql("select count(*) from intellilearn_tutor.ai_conversations;"), "1");
+    assert.equal(sql("select count(*) from intellilearn_tutor.ai_messages;"), "1");
+  }
   if (predictionUpgrade) {
     for (const table of ["ml_model_versions", "performance_predictions", "prediction_windows"]) {
       assert.equal(sql("select count(*) from intellilearn_prediction." + table + ";"), "0");

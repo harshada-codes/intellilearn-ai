@@ -114,3 +114,7 @@ Student results, Administrator target versions and assignment-scoped Teacher res
 ## FR-07 Tutor
 
 Tutor conversation, message and context endpoints are available to the approved local Student pilot. They use live session checks, private responses, ownership checks and same-origin mutations. [Implemented API contracts](AI_TUTOR.md#routes)
+
+## FR-04 Personalized Learning
+
+The private Student and Administrator Route Handlers serve recommendations, plan generation and history, task completion and undo, and verified resource management. [Routes, payloads and error contracts](PERSONALIZED_LEARNING.md#api)

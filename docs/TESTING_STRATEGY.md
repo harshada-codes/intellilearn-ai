@@ -86,3 +86,15 @@ The existing academic suite exercises FR-06 with FR-05 disconnected. The separat
 The isolated Tutor production suite passed 7/7 with a test-only SDK transport. The follow-up isolated run also passed 7/7 and checked stale leases, deletion during generation, revoked sessions and private RSC responses. Fresh migration replay, additive upgrade preservation, the browser checks, local advisors and cleanup passed. [Automated results and commands](AI_TUTOR.md#verification-and-extension)
 
 On 8 December 2026, the working-local smoke test verified live Gemini connectivity for the approved non-personal adult examination pilot. The Tutor generated an academic reply after migration `20261207181309` was applied. The read-only follow-up found four completed General-mode replies with `gemini-3.5-flash-lite` as the requested model and provider-reported version. The developer verified that the correct AI Studio project showed four daily requests for Gemini 3.5 Flash Lite on the Free tier in the 1 Day view. The developer checked one visible reply on overfitting and underfitting. Comprehensive response-quality evaluation, broader live workflow coverage and performance measurement remain separate from this smoke result. [Provider metrics and manual evidence](AI_TUTOR.md#working-local-smoke-test)
+
+## FR-04 Personalized Learning verification
+
+~~~powershell
+npm.cmd run lint
+npm.cmd run typecheck
+.\tests\authentication\run.ps1 -Academics -Production
+.\tests\authentication\run.ps1 -LearningUpgrade
+.\tests\authentication\run.ps1 -Tutor -Production
+~~~
+
+The isolated academic production suite exercises the FR-04 routes alongside FR-01/02/05/06/16. The FR-04 cases compare live ranks and evidence with FR-06, test scheduling, zero-minute rest days, plan races and confirmed replacement, task completion and correction, stale evidence, catalog verification, ownership and API denials. Browser coverage walks the Student workspace and Administrator catalog and checks the General-mode Tutor link, responsive layouts, axe and rendered assets. The production runner replays migrations and checks local security advisors and cleanup. The upgrade runner starts with eight pre-FR-04 migrations and compares existing account, institution, academic, audit, FR-06, FR-05 and Tutor rows before and after migration. [Implementation](PERSONALIZED_LEARNING.md) · [Actual results](PROGRESS.md)

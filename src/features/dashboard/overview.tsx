@@ -92,6 +92,9 @@ export async function StudentOverview({ identity }: { identity: Identity }) {
       <Card title="Weak areas">
         <ActionLink href="/account/student/weak-areas">Review observed performance</ActionLink>
       </Card>
+      <Card title="Personalized Learning">
+        <ActionLink href="/account/student/personalized-learning">Plan your revision</ActionLink>
+      </Card>
       <Card title="Performance prediction">
         <ActionLink href="/account/student/predictions">Check forecast availability</ActionLink>
       </Card>

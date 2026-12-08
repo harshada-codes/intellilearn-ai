@@ -152,3 +152,7 @@ An Administrator can configure a verified benchmark and target for a subject off
 Approved adult pilot accounts can use **AI Tutor** in the Student workspace for conversational academic help, concept explanations, notes and practice. See the local setup guide for the Gemini project review, masked Windows key setup, privacy controls and verification. [FR-07 setup and API guide](docs/AI_TUTOR.md)
 
 If AI Tutor shows **Tutor conversations could not be loaded**, first check the working loopback database with `npx.cmd --no-install supabase migration list` and confirm migration `20261207181309` is applied. If it is pending, use the reviewed local dry-run and apply workflow above. The working local database has this migration. The 8 December 2026 smoke test confirmed live Gemini connectivity for the approved non-personal adult pilot. Google AI Studio showed four requests on the Free tier, consistent with four completed General-mode replies in the working local database. [Manual verification results](docs/AI_TUTOR.md#working-local-smoke-test)
+
+## FR-04 Personalized Learning
+
+Students can use **Personalized Learning** to review FR-06 subject priorities, set daily availability, generate a revision plan and track their own study tasks. Administrators can verify and manage resources from **Student academic management**. The feature runs locally with FR-05 offline and uses the existing General-mode Tutor link. [Workflow and examination walkthrough](docs/PERSONALIZED_LEARNING.md#examination-walkthrough)
