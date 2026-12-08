@@ -13,8 +13,10 @@ export class BrowserSession {
 
   async request(path, { body, method = body ? "POST" : "GET", requestOrigin = origin } = {}) {
     const headers = { Cookie: [...this.cookies].map(([key, value]) => key + "=" + value).join("; ") };
-    if (body) {
+    if (body || method === "DELETE") {
       headers.Origin = requestOrigin;
+    }
+    if (body) {
       headers["Content-Type"] = "application/json";
     }
     const payload = body ? JSON.stringify(body) : "";
@@ -113,9 +115,9 @@ export function localDate() {
   return sql("select timezone('Asia/Kolkata', statement_timestamp())::date;");
 }
 
-export async function startApplication(t) {
+export async function startApplication(t, { skipBuild = false } = {}) {
   const mode = process.env.INTELLILEARN_TEST_PRODUCTION === "1" ? "start" : "dev";
-  if (mode === "start") {
+  if (mode === "start" && !skipBuild) {
     const build = spawnSync(process.execPath, ["node_modules/next/dist/bin/next", "build"], {
       windowsHide: true, encoding: "utf8", timeout: 90_000,
     });
@@ -125,15 +127,21 @@ export async function startApplication(t) {
     windowsHide: true, stdio: ["ignore", "pipe", "pipe"],
   });
   let diagnostic = "";
+  let stopping = false;
   for (const stream of [server.stdout, server.stderr]) {
     stream.on("data", (chunk) => { diagnostic = (diagnostic + chunk).slice(-6000); });
   }
   server.once("exit", (code) => {
-    if (code) t.diagnostic("Isolated Next.js exited with code " + code + ".\n" + diagnostic);
+    if (code && !stopping) t.diagnostic("Isolated Next.js exited with code " + code + ".\n" + diagnostic);
   });
-  t.after(() => {
+  t.after(async () => {
     if (process.env.INTELLILEARN_TEST_SERVER_LOG === "1") t.diagnostic(diagnostic);
-    if (server.exitCode === null) spawnSync("taskkill", ["/PID", String(server.pid), "/T", "/F"], { windowsHide: true });
+    if (server.exitCode === null) {
+      stopping = true;
+      const exited = new Promise((resolve) => server.once("exit", resolve));
+      spawnSync("taskkill", ["/PID", String(server.pid), "/T", "/F"], { windowsHide: true });
+      await exited;
+    }
   });
   for (let index = 0; index < 80 && server.exitCode === null; index++) {
     try { if ((await fetch(origin)).ok) return; } catch { /* Server is starting. */ }

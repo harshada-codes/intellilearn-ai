@@ -8,11 +8,12 @@ import { client, project, secret, sql } from "../authentication/fixtures.mjs";
 import { bootstrapAdministrator, dayOffset, fixtureAccount, literal, localDate, rawSession } from "../institutional/fixtures.mjs";
 
 const predictionUpgrade = process.env.INTELLILEARN_TEST_PREDICTION_UPGRADE === "1";
-const weakAreaUpgrade = process.env.INTELLILEARN_TEST_WEAK_AREA_UPGRADE === "1";
-const milestone = weakAreaUpgrade ? "FR-06" : predictionUpgrade ? "FR-05" : "FR-02";
-const migration = weakAreaUpgrade ? "20261207173653_weak_area_detection.sql" :
+const tutorUpgrade = process.env.INTELLILEARN_TEST_TUTOR_UPGRADE === "1";
+const weakAreaUpgrade = process.env.INTELLILEARN_TEST_WEAK_AREA_UPGRADE === "1" || tutorUpgrade;
+const milestone = tutorUpgrade ? "FR-07" : weakAreaUpgrade ? "FR-06" : predictionUpgrade ? "FR-05" : "FR-02";
+const migration = tutorUpgrade ? "20261207181309_ai_tutor.sql" : weakAreaUpgrade ? "20261207173653_weak_area_detection.sql" :
   predictionUpgrade ? "20261206090233_performance_prediction.sql" : "20261205182400_student_academic_profile.sql";
-const beforeVersionCount = weakAreaUpgrade ? 6 : predictionUpgrade ? 5 : 4;
+const beforeVersionCount = tutorUpgrade ? 7 : weakAreaUpgrade ? 6 : predictionUpgrade ? 5 : 4;
 
 test(`${milestone} upgrade preserves the active Administrator and existing records`, { timeout: 120_000 }, async () => {
   assert.equal(sql("select count(*) from supabase_migrations.schema_migrations;"), String(beforeVersionCount));
@@ -76,6 +77,16 @@ test(`${milestone} upgrade preserves the active Administrator and existing recor
     await academics("attendance_release", attendance, { expectedRevision: 1 });
     const outcome = await academics("result_create", enrollment, { publishedOn: date, sgpa: "5.25", sgpaScaleMax: "10" });
     await academics("result_release", outcome, { expectedRevision: 1 });
+    if (tutorUpgrade) {
+      const target = await client(secret).rpc("weak_area_target_change", {
+        p_actor: admin.id, p_session: data.claims.session_id, p_action: "create",
+        p_request: globalThis.crypto.randomUUID(), p_input: {
+          divisionId: division, subjectId: subject, assessmentId: assessment, assessmentRevision: 1,
+          targetKind: "learning_target", targetPercent: "60", verified: true, sourceReference: source, effectiveFrom: null,
+        },
+      });
+      assert.equal(target.error, null);
+    }
     if (weakAreaUpgrade) {
       // Isolated historical rows exercise migration preservation without activating an FR-05 model.
       const prefix = "intellilearn_prediction.";
@@ -97,6 +108,7 @@ test(`${milestone} upgrade preserves the active Administrator and existing recor
       "attendance_records", "enrollment_results"].map((table) => ["public." + table, "to_jsonb(r)"]) : []),
     ...(weakAreaUpgrade ? ["ml_model_versions", "performance_predictions", "prediction_windows"]
       .map((table) => ["intellilearn_prediction." + table, "to_jsonb(r)"]) : []),
+    ...(tutorUpgrade ? [["intellilearn_weak_area.subject_targets", "to_jsonb(r)"]] : []),
   ];
   const snapshot = () => sql("select jsonb_build_array(" + existing.map(([table, value]) =>
     "(select jsonb_agg(" + value + " order by id) from " + table + " r)").join(",") + ");");
@@ -117,7 +129,8 @@ test(`${milestone} upgrade preserves the active Administrator and existing recor
   push();
   assert.equal(snapshot(), before);
   assert.equal(sql("select count(*) from public.student_profiles;"), predictionUpgrade || weakAreaUpgrade ? "1" : "0");
-  if (weakAreaUpgrade) assert.equal(sql("select count(*) from intellilearn_weak_area.subject_targets;"), "0");
+  if (weakAreaUpgrade) assert.equal(sql("select count(*) from intellilearn_weak_area.subject_targets;"), tutorUpgrade ? "1" : "0");
+  if (tutorUpgrade) assert.equal(sql("select count(*) from intellilearn_tutor.ai_conversations;"), "0");
   if (predictionUpgrade) {
     for (const table of ["ml_model_versions", "performance_predictions", "prediction_windows"]) {
       assert.equal(sql("select count(*) from intellilearn_prediction." + table + ";"), "0");

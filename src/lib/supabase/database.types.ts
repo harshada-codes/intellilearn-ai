@@ -885,6 +885,16 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            "ai_tutor_operation": {
+                Args: {
+                    "p_actor": string;
+                    "p_conversation": string;
+                    "p_input": Json;
+                    "p_operation": string;
+                    "p_session": string;
+                };
+                Returns: Json;
+            };
             "auth_account_context": {
                 Args: {
                     "p_session": string;

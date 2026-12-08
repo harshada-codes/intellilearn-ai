@@ -114,3 +114,7 @@ One academic session can contain both semesters of an academic year. Semester-sp
 | `performance_predictions` | Immutable estimate and safe input factor summary with registration, window, model, cutoff, timestamp, input revision references, digest and request ID. The registration supplies enrollment and Student ownership. A superseded forecast retains the recorded estimate in private history and withholds it from the Student projection. |
 
 The `intellilearn_prediction` schema is outside the exposed Data API. RLS is enabled with no client table grants. Three service-only public wrappers route to private functions that verify live actor, role and scope. The migration adds lifecycle actions to the existing audit allowlist without rewriting academic or account data. [Migration](../supabase/migrations/20261206090233_performance_prediction.sql) · [FR-05 access](ROLE_PERMISSIONS.md#fr-05-prediction-access)
+
+## FR-07 private conversations
+
+The additive Tutor migration creates `ai_conversations`, `ai_messages` and content-free `request_receipts` in the private `intellilearn_tutor` schema. Conversation ownership is tied to an active Student profile. Constraints keep each turn's two messages and request IDs unique within the conversation. RLS and function grants deny direct application roles. The server's narrow RPC checks live ownership and session state, and the scheduled retention function purges expired conversations. [Storage and privacy rules](AI_TUTOR.md#data-privacy-and-failure-behavior)

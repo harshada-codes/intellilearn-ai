@@ -114,3 +114,17 @@ Developer approval is pending for a current-enrollment subject pilot using one v
 - Approved subject-level detection using one verified original assessment and one released numeric mark as minimum evidence, exact below-target comparison and descending gap in percentage points. Aggregation, retake substitution, attendance scoring, severity classifications and topic detection are deferred.
 - Approved audited Administrator configuration of versioned institutional and learning targets. Genuine offering, benchmark and source selection remain with the authorized Administrator. Approved on-demand results with assessment, record, target and method provenance. Historical snapshots are deferred to FR-15 review.
 - Approved the Student detail view and Teacher read access restricted to a Teacher’s exact current active assignment and the Student’s eligible current registration, using released evidence. Harshada owns shared security and integration. Vivek owns his Teacher presentation. FR-04, FR-07 and FR-15 can consume the approved methodology after their own review. [Implemented contracts and verification workflow](WEAK_AREA_DETECTION.md)
+
+## FR-07 Phase A proposal on 2026-12-07
+
+Developer approval is pending for a local, adult-only exam pilot using `@google/genai` and `gemini-3.5-flash-lite`, private Student conversation storage, opt-in FR-02/06 context and bounded non-streaming responses. Approve the project tier, data use, audience, quota, retention, API and Student UI before Phase B. A non-personal demonstration with academic context disabled is proposed if billing or genuine Student data use is pending. [Developer decisions](AI_TUTOR_PROPOSAL.md#developer-decisions-required-before-phase-b)
+
+## FR-07 approval on 2026-12-07
+
+- Approved the `@google/genai` integration for a local adult-only exam pilot using configurable `gemini-3.5-flash-lite` and bounded non-streaming responses. Use non-personal prompts initially. Billing requires separate developer approval. Genuine Student context requires verified provider data terms and institutional authorization.
+- Approved the Student workspace, private ownership, rename and delete, and a 90-day application retention policy. Tutor uses the existing live Student authorization. Default to General on each send. Subject and FR-06 revision guidance require per-send selection and the server's paid-project and data-use attestations.
+- Approved configurable defaults of 4,000 input characters, 2,048 output tokens, ten eligible recent messages, three sends per minute, 30 per day and a 45-second provider-stage deadline. Limit generation to one active request per Student. Implement expiry from creation or the last accepted turn and a daily local database purge. [Implementation and verification guide](AI_TUTOR.md)
+
+## FR-07 pilot verification closeout on 2026-12-08
+
+The recorded smoke test verifies live Gemini connectivity within the approved Free-tier, non-personal adult examination pilot. The pilot scope remains General mode. Broader response-quality evaluation and live use of private academic context remain outside this verification. [Manual evidence](AI_TUTOR.md#working-local-smoke-test)

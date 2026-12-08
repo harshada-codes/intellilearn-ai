@@ -80,3 +80,9 @@ Python exercises validated inputs, cutoff and normalization, distinct missing an
 ## FR-06 weak area verification
 
 The existing academic suite exercises FR-06 with FR-05 disconnected. The separate upgrade run compares the pre-FR-06 Administrator, academic records, audit and forecast history. Both use disposable local projects. [Commands, checks and manual workflow](WEAK_AREA_DETECTION.md#verification)
+
+## FR-07 AI Tutor verification
+
+The isolated Tutor production suite passed 7/7 with a test-only SDK transport. The follow-up isolated run also passed 7/7 and checked stale leases, deletion during generation, revoked sessions and private RSC responses. Fresh migration replay, additive upgrade preservation, the browser checks, local advisors and cleanup passed. [Automated results and commands](AI_TUTOR.md#verification-and-extension)
+
+On 8 December 2026, the working-local smoke test verified live Gemini connectivity for the approved non-personal adult examination pilot. The Tutor generated an academic reply after migration `20261207181309` was applied. The read-only follow-up found four completed General-mode replies with `gemini-3.5-flash-lite` as the requested model and provider-reported version. The developer verified that the correct AI Studio project showed four daily requests for Gemini 3.5 Flash Lite on the Free tier in the 1 Day view. The developer checked one visible reply on overfitting and underfitting. Comprehensive response-quality evaluation, broader live workflow coverage and performance measurement remain separate from this smoke result. [Provider metrics and manual evidence](AI_TUTOR.md#working-local-smoke-test)
