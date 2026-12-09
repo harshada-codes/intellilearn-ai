@@ -13,6 +13,7 @@ import { Button, Dialog } from "@/components/ui/primitives";
 import { ThemeControl } from "@/components/ui/theme";
 import { skillGapPath } from "@/features/skill-gap/model";
 import { projectRecommendationsPath } from "@/features/project-recommendations/paths";
+import { hackathonAdminPath, hackathonPath } from "@/features/hackathons/model";
 
 type NavItem = { href: string; label: string; icon: LucideIcon };
 
@@ -25,6 +26,7 @@ const roleNavigation: Record<Role, readonly NavItem[]> = {
     { href: skillGapPath, label: "Skill Gap Analysis", icon: Target },
     { href: careerGuidancePath, label: "Career Guidance", icon: Compass },
     { href: projectRecommendationsPath, label: "Project Recommendations", icon: FolderKanban },
+    { href: hackathonPath, label: "Hackathon Recommendations", icon: Compass },
     { href: "/account/student/ai-tutor", label: "AI Tutor", icon: MessageCircle },
     { href: "/account/student/predictions", label: "Performance prediction", icon: ChartLine },
   ],
@@ -40,6 +42,7 @@ const roleNavigation: Record<Role, readonly NavItem[]> = {
     { href: "/account/administrator/institution", label: "Institutional management", icon: Building2 },
     { href: "/account/administrator/students", label: "Student academic management", icon: BookOpen },
     { href: "/account/administrator/prediction-models", label: "Prediction models", icon: ChartLine },
+    { href: hackathonAdminPath, label: "Manage Hackathons", icon: Compass },
   ],
   placement_officer: [],
   recruiter: [],

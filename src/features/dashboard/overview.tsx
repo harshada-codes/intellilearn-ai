@@ -14,6 +14,7 @@ import { attendanceCounts } from "@/features/growth/model";
 import { StudentGrowth, StudyProgress } from "@/features/growth/student";
 import { sections } from "@/features/institution/model";
 import { projectRecommendationsPath } from "@/features/project-recommendations/paths";
+import { hackathonPath } from "@/features/hackathons/model";
 import { teacherViewHref, teacherViews } from "@/features/teacher-analytics/model";
 import { academicAllocation } from "@/features/teacher-analytics/server";
 import { skillGapPath } from "@/features/skill-gap/model";
@@ -118,6 +119,9 @@ export async function StudentOverview({ identity }: { identity: Identity }) {
       </Card>
       <Card title="Project Recommendations">
         <ActionLink href={projectRecommendationsPath}>Find projects and track milestones</ActionLink>
+      </Card>
+      <Card title="Hackathon Recommendations">
+        <ActionLink href={hackathonPath}>Explore and bookmark hackathons</ActionLink>
       </Card>
     </div>
     <Card title="Self-reported information">

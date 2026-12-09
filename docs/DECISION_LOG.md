@@ -186,3 +186,8 @@ Replace the original app’s environment UUID allowlist with a private eligibili
 
 - Phase I Table 3.1 calls for project suggestions based on interests, skills and learning objectives. Use original build briefs for the two current FR-08 career benchmarks. Match Academic Profile interests and career goal topics with FR-08 skills and FR-09 paths. Rank preferred paths first, then interest and goal matches, relevant skill gaps, verified skills and self-reports. Each card explains its evidence and links to publisher resources checked on 2026-12-09.
 - Store each Student's saved idea and self-reported milestone checklist privately. The checklist remains available as profile evidence changes. A duplicate save preserves progress and revision checks protect concurrent updates. Project completion records checklist progress only and does not confer a verified competency. Keep project and milestone codes stable for saved checklists. Matching runs within the application and uses zero Gemini requests.
+
+## FR-11 Hackathon Recommendations on 2026-12-09
+
+- Use organizer websites and organizer-managed registration listings as the source of truth. Administrators review and update the catalog using the existing live-session and database role checks. Registration status follows confirmed timestamps and any confirmed early closure. Withdrawing verification retains bookmarks and removes registration links and discovery visibility.
+- Reuse FR-08 and FR-09 plus Academic Profile interests and goals for explanations and ranking. Keep bookmark ownership in the database. Store reviewed event data in the catalog through an optional reference import. Use no external API, automated scraping or Gemini. [Catalog maintenance and sources](HACKATHON_RECOMMENDATIONS.md)

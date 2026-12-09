@@ -243,3 +243,9 @@ To repeat the isolated checks with Docker Desktop and the pinned CLI available, 
 - Applied additive migration `20261209130230` to the original local Supabase stack. Local security and performance advisors reported no issues.
 - Targeted ESLint, TypeScript, all three skill-gap model tests and the signed-in FR-08 through FR-10 suite passed on port 3000. Chromium verified saving and reloading milestone progress. The suite also checked recommendations, stale revisions, cross-account isolation and role restrictions, then cleaned up the temporary accounts. Rerun from the repository root with the original local app and Supabase running and Chrome installed using `node --env-file=.env.local tests/skill-gap/application.mjs`.
 - The developer manually verified FR-10 on the original application.
+
+## FR-11 Hackathon Recommendations on 2026-12-09
+
+- Added Student discovery, profile-based explanations, domain/mode/status filters, and private bookmarks. Added Administrator catalog review and withdrawal. Applied the additive FR-11 migration to the original local Supabase stack and imported two opportunities with organizer-backed registration details. [Catalog and workflow](HACKATHON_RECOMMENDATIONS.md)
+- Targeted ESLint, TypeScript, both FR-11 model tests and the signed-in suite on port 3000 passed. Chromium verified bookmarking, persistence after navigation, and Administrator withdrawal. The suite also checked interest and skill matches, filter combinations, role restrictions, bookmark privacy, and suppression of withdrawn registration links. Local database security and performance advisors found no warnings.
+- The developer confirmed manual verification on the original app.
