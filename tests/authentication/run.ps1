@@ -10,6 +10,7 @@ param(
   [switch]$PredictionUpgrade,
   [switch]$WeakAreaUpgrade,
   [switch]$Tutor,
+  [switch]$TutorEligibility,
   [switch]$TutorUpgrade,
   [switch]$LearningUpgrade,
   [switch]$Production,
@@ -19,11 +20,11 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $upgradeModes = @(@($Upgrade, $AcademicUpgrade, $PredictionUpgrade, $WeakAreaUpgrade, $TutorUpgrade, $LearningUpgrade) | Where-Object { $_ }).Count
-if ($upgradeModes -gt 1 -or ($upgradeModes -gt 0 -and ($ProbeOnly -or $Institution -or $GenerateTypes -or $Academics -or $Tutor))) {
+if ($upgradeModes -gt 1 -or ($upgradeModes -gt 0 -and ($ProbeOnly -or $Institution -or $GenerateTypes -or $Academics -or $Tutor -or $TutorEligibility))) {
   throw 'Run the isolated upgrade check on its own.'
 }
 if ($Academics -and ($Institution -or $ProbeOnly)) { throw 'Run the academic application check on its own.' }
-if ($Tutor -and ($Institution -or $ProbeOnly -or $Academics)) { throw 'Run the Tutor application check on its own.' }
+if (($Tutor -or $TutorEligibility) -and ($Institution -or $ProbeOnly -or $Academics -or ($Tutor -and $TutorEligibility))) { throw 'Run the Tutor application check on its own.' }
 if ($DashboardScreenshots -and -not $Academics) { throw 'Dashboard screenshots require the isolated academic application suite.' }
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
 $tempRoot = (Resolve-Path -LiteralPath ([System.IO.Path]::GetTempPath())).Path
@@ -46,7 +47,7 @@ try {
   $null = New-Item -ItemType Directory -Path (Join-Path $supabase 'migrations') -Force
   $config = [System.IO.File]::ReadAllText((Join-Path $root 'supabase/config.jsonc'))
   $config = $config.Replace('"intellilearn-ai"', ('"' + $project + '"')).Replace('127.0.0.1:3000', "127.0.0.1:$AppPort")
-  if (-not ($ProbeOnly -or $Institution -or $Academics -or $upgradeModes)) { $config = $config.Replace('"jwt_expiry": 3600', '"jwt_expiry": 120') }
+  if (-not ($ProbeOnly -or $Institution -or $Academics -or $TutorEligibility -or $upgradeModes)) { $config = $config.Replace('"jwt_expiry": 3600', '"jwt_expiry": 120') }
   $offset = $ApiPort - 54321
   foreach ($port in @(54320, 54321, 54322, 54323, 54324, 54325, 54326, 54327, 54329, 8083)) {
     $config = [regex]::Replace($config, "(?<!\d)$port(?!\d)", [string]($port + $offset))
@@ -131,6 +132,11 @@ fs.writeFileSync(path, "// Generated from the local public schema by Supabase CL
     $env:INTELLILEARN_TEST_LEARNING_UPGRADE = if ($LearningUpgrade) { '1' } else { '0' }
     node --test tests/academics/upgrade.mjs
     if ($LASTEXITCODE -ne 0) { throw 'The isolated academic upgrade checks failed.' }
+  } elseif ($TutorEligibility) {
+    node --test tests/ai-tutor/eligibility.mjs
+    if ($LASTEXITCODE -ne 0) { throw 'The isolated Tutor eligibility checks failed.' }
+    npx.cmd --no-install supabase db advisors --workdir $testRoot --level warn --fail-on warn
+    if ($LASTEXITCODE -ne 0) { throw 'The isolated database advisors reported an issue.' }
   } elseif ($Tutor) {
     node --test tests/ai-tutor/application.mjs
     if ($LASTEXITCODE -ne 0) { throw 'The isolated Tutor checks failed.' }

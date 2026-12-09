@@ -102,3 +102,7 @@ The isolated academic production suite exercises the FR-04 routes alongside FR-0
 ## Teacher academic analytics verification
 
 The isolated academic production suite tests the Teacher workspace using labelled illustrative records and checks roster search past the first page, exact-sitting decimal scores and distribution boundaries, attendance coverage and raw denominators, draft exclusion, distinct FR-06 states and private Student API denials. Chromium exercises mobile, tablet and desktop widths across the supported themes with axe scans. The academic runner disables the prediction transport and runs without Gemini credentials for these cases. It verifies cleanup of its local containers and volumes. [Commands and examination walkthrough](TEACHER_ANALYTICS.md#verification)
+
+## FR-07 Tutor eligibility verification
+
+The focused `.\tests\authentication\run.ps1 -TutorEligibility -Production` check uses a disposable stack and Chromium. It covers the Administrator grant form, adulthood confirmation, same-session grant and revocation, active and confirmed Student requirements, direct API and database permissions, legacy environment deny-by-default behavior, conversation privacy and preservation, and disabled academic context. The check passed, database advisors reported no issues, and cleanup was verified. It made no Gemini requests.

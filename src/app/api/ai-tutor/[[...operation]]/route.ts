@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { academicIdentity } from "@/features/academics/server";
 import { appOrigin } from "@/features/auth/server";
 import { readUuid, RequestError } from "@/features/auth/validation";
+import { tutorPilotAllows } from "@/features/ai-tutor/eligibility";
 import { tutorLimits } from "@/features/ai-tutor/config";
 import {
-  conversationHistory, conversations, createConversation, deleteConversation, renameConversation, requirePilot,
+  conversationHistory, conversations, createConversation, deleteConversation, renameConversation,
   sendTutorMessage, tutorContext, tutorNotFound, tutorUnavailable,
 } from "@/features/ai-tutor/server";
 import { fields, onlyQuery, readSend, readTitle } from "@/features/ai-tutor/validation";
@@ -20,12 +21,14 @@ async function handle(request: NextRequest, route: Route) {
   const json = (data: unknown, status = 200) => auth.apply(NextResponse.json({ data }, { status }));
   try {
     const identity = await academicIdentity(auth.client, "student");
-    requirePilot(identity);
     const { operation = [] } = await route.params;
     const [resource, id, child] = operation;
     const query = request.nextUrl.searchParams;
     if (request.method === "GET" && resource === "context" && operation.length === 1) {
       onlyQuery(query);
+      if (!(await tutorPilotAllows(identity))) {
+        throw new RequestError(403, "pilot_access", "AI Tutor is available to approved adult pilot accounts.");
+      }
       return json(await tutorContext(identity));
     }
     if (resource !== "conversations" || operation.length > 3) throw tutorNotFound();

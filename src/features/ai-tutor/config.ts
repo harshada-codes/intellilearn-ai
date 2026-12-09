@@ -1,6 +1,6 @@
 import "server-only";
 
-import { isUuid, RequestError } from "@/features/auth/validation";
+import { RequestError } from "@/features/auth/validation";
 
 export const defaultModel = "gemini-3.5-flash-lite";
 
@@ -23,11 +23,6 @@ export function tutorLimits() {
     perDay: integerSetting(process.env.INTELLILEARN_TUTOR_REQUESTS_PER_DAY, 30, 200),
     timeoutMs: integerSetting(process.env.INTELLILEARN_TUTOR_TIMEOUT_MS, 45000, 120000, 1000),
   };
-}
-
-export function tutorPilotAllows(user: string) {
-  const members = (process.env.INTELLILEARN_TUTOR_ALLOWED_STUDENTS ?? "").split(",").map((value) => value.trim().toLowerCase());
-  return members.every(isUuid) && members.includes(user.toLowerCase());
 }
 
 export function academicContextEnabled() {

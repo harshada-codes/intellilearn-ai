@@ -48,7 +48,6 @@ test("FR-07 isolated application and Gemini SDK test transport", { timeout: 360_
     fixtureAccount("Tutor Recruiter", "recruiter"), fixtureAccount("Tutor Placement", "placement_officer"),
     fixtureAccount("Tutor Outside pilot", "student"),
   ]);
-  process.env.INTELLILEARN_TUTOR_ALLOWED_STUDENTS = [student.id, peer.id].join(",");
   process.env.INTELLILEARN_TUTOR_TIMEOUT_MS = "8000";
   process.env.INTELLILEARN_TUTOR_REQUESTS_PER_MINUTE = "3";
   process.env.INTELLILEARN_TUTOR_REQUESTS_PER_DAY = "30";
@@ -61,6 +60,10 @@ test("FR-07 isolated application and Gemini SDK test transport", { timeout: 360_
     process.env.INTELLILEARN_TUTOR_ACADEMIC_CONTEXT = "authorized-paid";
     process.env.GEMINI_API_KEY = " ";
     await startApplication(testContext);
+    const adminBrowser = await login(admin.credentials);
+    for (const account of [student, peer]) {
+      await adminBrowser.json("/api/auth/tutor-grant", 200, { body: { target: account.id, confirmed: true } });
+    }
     const browser = await login(student.credentials);
     assert.deepEqual(await browser.json(contextUrl, 200), { enabled: false, subjects: [] });
     const { id } = await makeConversation(browser);
@@ -100,7 +103,7 @@ test("FR-07 isolated application and Gemini SDK test transport", { timeout: 360_
     assert.ok((await scoped.rpc("ai_tutor_operation", {
       p_actor: student.id, p_session: randomUUID(), p_operation: "list", p_conversation: student.id, p_input: {},
     })).error);
-    assert.equal(sql("select count(*) from pg_class c where relnamespace='intellilearn_tutor'::regnamespace and relkind='r' and relrowsecurity and not has_table_privilege('authenticated',c.oid,'SELECT');"), "3");
+    assert.equal(sql("select count(*) from pg_class c where relnamespace='intellilearn_tutor'::regnamespace and relkind='r' and relrowsecurity and not has_table_privilege('authenticated',c.oid,'SELECT');"), "4");
     const requestId = randomUUID();
     conversation = await makeConversation(browser, requestId);
     assert.equal((await browser.json(endpoint, 200, { body: { requestId } })).id, conversation.id);

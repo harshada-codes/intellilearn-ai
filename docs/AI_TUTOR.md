@@ -5,11 +5,10 @@ Open **AI Tutor** in the Student workspace at `/account/student/ai-tutor`. Appro
 ## Prepare the local exam pilot
 
 1. In a dedicated Google AI Studio project, verify the applicable terms and data-use settings, the project's actual billing tier and quota, and access to `gemini-3.5-flash-lite`. Keep project logging and optional data sharing off. Use a free-tier project for the approved non-personal demo. An operator must have separate developer approval before using a billing-enabled project. The application does not create keys, enable billing, or switch models. [Google terms](https://aistudio.google.com/docs/terms) · [Model](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite) · [Project rate limits](https://aistudio.google.com/rate-limit) · [Data logging](https://aistudio.google.com/docs/logs-policy)
-2. Use the loopback Supabase setup in the [README](../README.md). Run `npx.cmd --no-install supabase migration list` from the repository root and confirm `20261207181309` is present in the local database history. If it is pending, verify the loopback target and review the additive dry run before applying. A pending Tutor migration can cause **Tutor conversations could not be loaded**. Use a disposable local stack for synthetic accounts and data.
-3. In a trusted PowerShell window, set the server process variables before starting Next.js. Use the approved adult Student account UUID from the local account records. The pilot uses UUIDs only for allowlist matching inside the application.
+2. Use the loopback Supabase setup in the [README](../README.md). Run `npx.cmd --no-install supabase migration list` from the repository root and confirm `20261207181309` and `20261208194304` are present in the local database history. If either is pending, verify the loopback target and review the additive dry run before applying. A pending Tutor migration can cause **Tutor conversations could not be loaded**. Use a disposable local stack for synthetic accounts and data.
+3. In a trusted PowerShell window, set the server process variables before starting Next.js. Manage Tutor eligibility under **Manage accounts** using the Student’s account row.
 
 ~~~powershell
-$env:INTELLILEARN_TUTOR_ALLOWED_STUDENTS = Read-Host 'Approved adult Student account UUIDs, comma-separated'
 $env:INTELLILEARN_TUTOR_PROVIDER_TIER = 'free-demo'
 $env:GEMINI_TUTOR_MODEL = 'gemini-3.5-flash-lite'
 Remove-Item Env:INTELLILEARN_TUTOR_ACADEMIC_CONTEXT -ErrorAction SilentlyContinue
@@ -25,7 +24,15 @@ try {
 
 The key prompt is masked and keeps the literal key out of shell history. The key is available to the local server process while it runs. Keep actual values out of `.env.example`, Git, conversations, screenshots and logs. If an ignored `.env.local` carries Tutor settings, verify that it has no enabled academic-context flag before a demo. Keep the existing server-only `AUTH_RATE_LIMIT_SECRET` stable across pilot restarts. Tutor uses it to key request fingerprints and contextual history scope. Rotating it invalidates those fingerprints and leaves the saved transcript available locally. [Google authorization keys](https://aistudio.google.com/docs/api-key)
 
-`free-demo` and `paid-approved` are operator attestations. The SDK does not determine the project's billing tier or data policy. Set `paid-approved` only after developer authorization for charges and verification of the project's data-use conditions. Also set `INTELLILEARN_TUTOR_ACADEMIC_CONTEXT=authorized-paid` only after specific institutional authorization for the minimal Student context. Either setting on its own leaves academic context disabled. Provider terms restrict use involving minors. The pilot allowlist requires independently approved adult accounts and does not collect age data.
+`free-demo` and `paid-approved` are operator attestations. The SDK does not determine the project's billing tier or data policy. Set `paid-approved` only after developer authorization for charges and verification of the project's data-use conditions. Also set `INTELLILEARN_TUTOR_ACADEMIC_CONTEXT=authorized-paid` only after specific institutional authorization for the minimal Student context. Either setting on its own leaves academic context disabled. Provider terms restrict use involving minors. An Administrator must independently verify that an active, email-confirmed Student is at least 18 before granting access. IntelliLearn records the approval and who granted it without collecting a date of birth or proof documents.
+
+## Manage Student Tutor access
+
+1. Sign in as Administrator and open **Manage accounts**. Expand **Review account** for an active Student.
+2. Confirm the Student is at least 18 and approved for the pilot, then select **Grant AI Tutor access**. The Student can refresh AI Tutor in their existing session.
+3. Select **Revoke AI Tutor access** to remove access. Regranting restores access to any unexpired conversations. Eligibility controls are separate from ordinary account approval and do not give the Administrator conversation access.
+
+Migration `20261208194304` adds the private eligibility roster. Tutor checks it on both the page and protected database operations, including when it saves a reply. The original app no longer reads an environment allowlist. The model, key, provider tier, rate limits and restrictions on academic context continue to use the existing configuration.
 
 ## Data, privacy and failure behavior
 
@@ -51,7 +58,7 @@ The exact SDK pin is `@google/genai@3.7.0`, used with Node 24 and the Gemini Dev
 
 ## Routes
 
-All endpoints require an allowlisted, active Student with a live password session. Writes require the configured origin. Responses are private and unstored by caches.
+All Tutor conversation and context endpoints require a Tutor-approved active Student with a live password session. The Administrator can grant or revoke eligibility through `POST /api/auth/tutor-grant` and `POST /api/auth/tutor-revoke` with `{target,confirmed:true}`. Writes require the configured origin. Responses are private and unstored by caches.
 
 | Route | Contract |
 | --- | --- |
@@ -99,4 +106,4 @@ The stateless `generateTutorReply` service accepts an action, bounded same-conve
 
 ## FR-04 entry point
 
-The Personalized Learning workspace links to the existing Tutor page without parameters. General mode applies, and users send only through the existing conversation interface. The approved free-demo context and adult allowlist checks still apply. [Examination walkthrough](PERSONALIZED_LEARNING.md#examination-walkthrough)
+The Personalized Learning workspace links to the existing Tutor page without parameters. General mode applies, and users send only through the existing conversation interface. The approved free-demo context rules and Administrator-managed adult eligibility still apply. [Examination walkthrough](PERSONALIZED_LEARNING.md#examination-walkthrough)

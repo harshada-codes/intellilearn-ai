@@ -885,6 +885,16 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            "ai_tutor_eligibility": {
+                Args: {
+                    "p_action": string;
+                    "p_actor": string;
+                    "p_confirmed": boolean;
+                    "p_session": string;
+                    "p_targets": string[];
+                };
+                Returns: Json;
+            };
             "ai_tutor_operation": {
                 Args: {
                     "p_actor": string;

@@ -1,6 +1,7 @@
 
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { changeTutorEligibility } from "@/features/ai-tutor/eligibility";
 import { readJsonBody } from "@/lib/read-json-body";
 import { requestAuth } from "@/lib/supabase/auth-session";
 import {
@@ -52,6 +53,15 @@ async function processForm(op: string, form: Record<string, unknown>, auth: Auth
       form.requestId === undefined ? randomUUID() : readUuid(form.requestId),
     );
     return success({ message: op === "approve" ? "Account approved." : "Account suspended." });
+  }
+
+  if (op === "tutor-grant" || op === "tutor-revoke") {
+    const actor = await requireIdentity(auth.client);
+    if (form.confirmed !== true) {
+      invalid(op === "tutor-grant" ? "Confirm verified adult eligibility." : "Confirm removal of Tutor access.");
+    }
+    await changeTutorEligibility(actor, readUuid(form.target), op === "tutor-grant");
+    return success({ message: op === "tutor-grant" ? "AI Tutor access granted." : "AI Tutor access revoked." });
   }
 
   if (!authMethod(op)) throw new RequestError(404, "not_found", "This operation is unavailable.");

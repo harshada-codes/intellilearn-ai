@@ -205,3 +205,9 @@ To repeat the isolated checks with Docker Desktop and the pinned CLI available, 
 
 - Added Student semester history, roadmaps and weekly plans, plus an Administrator progression review within Student academic management → Students and enrollments → View academic records. Eligibility remains undetermined until the applicable institutional criteria are verified.
 - Four focused scheduling tests passed, along with targeted ESLint and typecheck. The original Supabase API on port 54321 responded to its health check. On the original app at port 3000, all three unauthenticated role-path requests returned 401 and the Student page redirected to sign-in. Signed-in dashboard workflows remain unverified.
+
+## FR-07 Administrator-managed Tutor eligibility on 2026-12-09
+
+- Added a private eligibility roster and grant and revoke actions under Manage accounts. The Administrator confirms adulthood for each active, email-confirmed Student. Tutor pages and protected operations enforce the roster and retain existing ownership, provider settings, limits and context controls.
+- ESLint, TypeScript, the isolated production build and the focused Tutor eligibility suite passed. Chromium exercised the Administrator form. The suite verified same-session access changes, direct API denials and history preservation. Local advisors reported no issues and disposable cleanup was verified. No Gemini requests were made.
+- The reviewed local dry run listed only migration 20261208194304. Applied it to the original working loopback database and carried over its one existing Tutor approval. Account, role, conversation and message snapshots matched. Removed the original application's obsolete local UUID setting. Existing exam snapshots were left in place.

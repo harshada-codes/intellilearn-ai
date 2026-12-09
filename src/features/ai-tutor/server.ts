@@ -6,7 +6,7 @@ import { invalid, isUuid, RequestError } from "@/features/auth/validation";
 import { readWeakAreas } from "@/features/weak-areas/server";
 import type { WeakAreaResult } from "@/features/weak-areas/model";
 import type { Json } from "@/lib/supabase/database.types";
-import { academicContextEnabled, geminiSettings, tutorLimits, tutorPilotAllows } from "./config";
+import { academicContextEnabled, geminiSettings, tutorLimits } from "./config";
 import { generateTutorReply, generationError } from "./provider";
 import {
   generationErrors, type ContextChoice, type ContextUsed, type Conversation, type ConversationList, type GenerationErrorCode,
@@ -30,18 +30,15 @@ export function tutorNotFound() {
   return new RequestError(404, "conversation_not_found", "This conversation is unavailable.");
 }
 
-export function requirePilot(identity: Identity) {
-  if (!tutorPilotAllows(identity.user)) {
-    throw new RequestError(403, "pilot_access", "AI Tutor is available to approved adult pilot accounts.");
-  }
-}
-
 async function operation<T>(identity: Identity, action: string, conversation = "", input: Json = {}) {
   const { data, error } = await operatorClient().rpc("ai_tutor_operation", {
     p_actor: identity.user, p_session: identity.session, p_operation: action,
     p_conversation: conversation || identity.user, p_input: input,
   });
   if (error) {
+    if (error.code === "42501" && error.message === "tutor_eligibility_required") {
+      throw new RequestError(403, "pilot_access", "AI Tutor is available to approved adult pilot accounts.");
+    }
     if (error.code === "42501") throw new RequestError(403, "forbidden", "You do not have access to this Tutor operation.");
     if (error.code === "P0002") throw tutorNotFound();
     if (error.code === "P0001" && error.message === "tutor_rate_limit") {
