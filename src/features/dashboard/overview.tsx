@@ -13,6 +13,7 @@ import { careerGuidancePath } from "@/features/career-guidance/model";
 import { attendanceCounts } from "@/features/growth/model";
 import { StudentGrowth, StudyProgress } from "@/features/growth/student";
 import { sections } from "@/features/institution/model";
+import { projectRecommendationsPath } from "@/features/project-recommendations/paths";
 import { teacherViewHref, teacherViews } from "@/features/teacher-analytics/model";
 import { academicAllocation } from "@/features/teacher-analytics/server";
 import { skillGapPath } from "@/features/skill-gap/model";
@@ -114,6 +115,9 @@ export async function StudentOverview({ identity }: { identity: Identity }) {
       </Card>
       <Card title="Career Guidance">
         <ActionLink href={careerGuidancePath}>Explore career paths and learning roadmaps</ActionLink>
+      </Card>
+      <Card title="Project Recommendations">
+        <ActionLink href={projectRecommendationsPath}>Find projects and track milestones</ActionLink>
       </Card>
     </div>
     <Card title="Self-reported information">

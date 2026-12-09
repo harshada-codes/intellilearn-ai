@@ -997,6 +997,16 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            "project_recommendations_student": {
+                Args: {
+                    "p_actor": string;
+                    "p_completed"?: string[];
+                    "p_project"?: string;
+                    "p_revision"?: number;
+                    "p_session": string;
+                };
+                Returns: Json;
+            };
             "skill_gap_student": {
                 Args: {
                     "p_actor": string;

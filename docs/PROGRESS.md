@@ -235,3 +235,11 @@ To repeat the isolated checks with Docker Desktop and the pinned CLI available, 
 - Added Career Guidance to the Student dashboard and navigation. Each suggested path includes its evidence, role-specific learning priorities, benchmark source and available verified resources. Recommendations are generated on read from existing records. No migration or external AI call was required.
 - Passed targeted ESLint, `npm.cmd run typecheck`, the three FR-08 model tests and the signed-in FR-08/09 application check on port 3000. The application check covered interest-only and competency-based discovery, preferred paths, roadmap ordering, resources, dashboard entry, role restrictions and cross-account isolation. Temporary test accounts were removed.
 - The developer manually verified both career paths on the original application.
+
+
+## FR-10 Project Recommendations on 2026-12-09
+
+- Added four guided build ideas to the Student dashboard. Suggestions reuse FR-08 and FR-09 and include prerequisites, stack, milestones, outcomes, reasons and verified publisher links. Students can save ideas and record milestone completion.
+- Applied additive migration `20261209130230` to the original local Supabase stack. Local security and performance advisors reported no issues.
+- Targeted ESLint, TypeScript, all three skill-gap model tests and the signed-in FR-08 through FR-10 suite passed on port 3000. Chromium verified saving and reloading milestone progress. The suite also checked recommendations, stale revisions, cross-account isolation and role restrictions, then cleaned up the temporary accounts. Rerun from the repository root with the original local app and Supabase running and Chrome installed using `node --env-file=.env.local tests/skill-gap/application.mjs`.
+- The developer manually verified FR-10 on the original application.

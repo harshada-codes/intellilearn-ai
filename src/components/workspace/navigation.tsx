@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
-import { BookOpen, Building2, ChartLine, ChevronDown, ChevronRight, ClipboardList, Compass, House, ListChecks, Menu, MessageCircle, Target, Users, X, type LucideIcon } from "lucide-react";
+import { BookOpen, Building2, ChartLine, ChevronDown, ChevronRight, ClipboardList, Compass, FolderKanban, House, ListChecks, Menu, MessageCircle, Target, Users, X, type LucideIcon } from "lucide-react";
 import { AuthForm } from "@/features/auth/form";
 import { roleLabels, rolePaths, type Role } from "@/features/auth/paths";
 import { careerGuidancePath } from "@/features/career-guidance/model";
@@ -12,6 +12,7 @@ import { Brand } from "@/components/ui/brand";
 import { Button, Dialog } from "@/components/ui/primitives";
 import { ThemeControl } from "@/components/ui/theme";
 import { skillGapPath } from "@/features/skill-gap/model";
+import { projectRecommendationsPath } from "@/features/project-recommendations/paths";
 
 type NavItem = { href: string; label: string; icon: LucideIcon };
 
@@ -23,6 +24,7 @@ const roleNavigation: Record<Role, readonly NavItem[]> = {
     { href: "/account/student/personalized-learning", label: "Personalized Learning", icon: ListChecks },
     { href: skillGapPath, label: "Skill Gap Analysis", icon: Target },
     { href: careerGuidancePath, label: "Career Guidance", icon: Compass },
+    { href: projectRecommendationsPath, label: "Project Recommendations", icon: FolderKanban },
     { href: "/account/student/ai-tutor", label: "AI Tutor", icon: MessageCircle },
     { href: "/account/student/predictions", label: "Performance prediction", icon: ChartLine },
   ],

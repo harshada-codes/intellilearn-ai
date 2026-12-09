@@ -180,3 +180,9 @@ Replace the original app’s environment UUID allowlist with a private eligibili
 
 - Implement Phase I report §2.7 and Table 3.1 through a Student-only, read-only dashboard page. Use the existing academic interests and FR-08 catalog, preferences, comparisons, and authorization. Match whole interest entries to benchmark skill names or role titles after normalization, including common forms such as software development and data science.
 - Order paths by saved preference, matching interest, verified competency and self-reported match, with catalog order for ties. Explain the available evidence on each path. Roadmaps prioritize missing skills, then practice and documentation of self-reports, then application of verified competencies. Reuse the verified resource links and publish the scope of each benchmark on its card. The initial catalog covers two roles using selected U.S. job-posting skills. [Catalog provenance](SKILL_GAP_ANALYSIS.md#catalog-and-verification)
+
+
+## FR-10 Project Recommendations on 2026-12-09
+
+- Phase I Table 3.1 calls for project suggestions based on interests, skills and learning objectives. Use original build briefs for the two current FR-08 career benchmarks. Match Academic Profile interests and career goal topics with FR-08 skills and FR-09 paths. Rank preferred paths first, then interest and goal matches, relevant skill gaps, verified skills and self-reports. Each card explains its evidence and links to publisher resources checked on 2026-12-09.
+- Store each Student's saved idea and self-reported milestone checklist privately. The checklist remains available as profile evidence changes. A duplicate save preserves progress and revision checks protect concurrent updates. Project completion records checklist progress only and does not confer a verified competency. Keep project and milestone codes stable for saved checklists. Matching runs within the application and uses zero Gemini requests.
