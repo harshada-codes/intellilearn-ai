@@ -10,6 +10,7 @@ import { sections } from "@/features/institution/model";
 import { Brand } from "@/components/ui/brand";
 import { Button, Dialog } from "@/components/ui/primitives";
 import { ThemeControl } from "@/components/ui/theme";
+import { skillGapPath } from "@/features/skill-gap/model";
 
 type NavItem = { href: string; label: string; icon: LucideIcon };
 
@@ -19,6 +20,7 @@ const roleNavigation: Record<Role, readonly NavItem[]> = {
     { href: "/account/student/progression", label: "Semester progression", icon: ClipboardList },
     { href: "/account/student/weak-areas", label: "Weak areas", icon: Target },
     { href: "/account/student/personalized-learning", label: "Personalized Learning", icon: ListChecks },
+    { href: skillGapPath, label: "Skill Gap Analysis", icon: Target },
     { href: "/account/student/ai-tutor", label: "AI Tutor", icon: MessageCircle },
     { href: "/account/student/predictions", label: "Performance prediction", icon: ChartLine },
   ],

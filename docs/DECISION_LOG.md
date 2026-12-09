@@ -170,3 +170,8 @@ Replace the original app’s environment UUID allowlist with a private eligibili
 
 - Limited the CC BY-NC-ND 4.0 benchmark to private noncommercial analysis of the first four numbered lab attendance slots. The release provides neither grade release timestamps nor cross-cohort Student linkage. The two-cohort experiment uses a separate evaluation script and leaves SPPU validation and production eligibility unchanged. [Dataset release](https://zenodo.org/records/23403842) · [License](https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode.en)
 - Selected Linear Regression as the preferred experimental model based on the lowest held-out RMSE and highest R². The Administrator page shows only aggregate research results and source attribution.
+
+## FR-08 Skill Gap Analysis on 2026-12-09
+
+- Use scope-labeled, dated career-role benchmarks with verifiable skill links and a separate operator-reviewed catalog import. Start local verification with selected O*NET software skills for Software Developers and Data Scientists and publisher-hosted learning resources. Keep applicability to local employers open until a local source is verified.
+- Use the existing academic skills as the initial self-reported list. Save technical skills and multi-role preferences together under Student ownership. Compare presence of evidence without proficiency scores. Treat missing skills as the first learning priority and self-reported matches as development or evidence priorities. Verified competencies require separately recorded evidence from a trusted operator. [Implementation and checks](SKILL_GAP_ANALYSIS.md)

@@ -14,6 +14,7 @@ import { StudentGrowth, StudyProgress } from "@/features/growth/student";
 import { sections } from "@/features/institution/model";
 import { teacherViewHref, teacherViews } from "@/features/teacher-analytics/model";
 import { academicAllocation } from "@/features/teacher-analytics/server";
+import { skillGapPath } from "@/features/skill-gap/model";
 import { academicProfile, academicRows, administratorSummary, readSection, type Read } from "./data";
 import { ownDisplayName } from "./identity";
 
@@ -106,6 +107,9 @@ export async function StudentOverview({ identity }: { identity: Identity }) {
       </Card>
       <Card title="Performance prediction">
         <ActionLink href="/account/student/predictions">Check forecast availability</ActionLink>
+      </Card>
+      <Card title="Skill Gap Analysis">
+        <ActionLink href={skillGapPath}>Compare skills with career roles</ActionLink>
       </Card>
     </div>
     <Card title="Self-reported information">
