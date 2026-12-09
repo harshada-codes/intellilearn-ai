@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, Building2, CalendarDays, ClipboardList, GraduationCap, ListChecks, Users, UserCheck } from "lucide-react";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { AttendanceComparison } from "@/components/ui/attendance-comparison";
-import { ActionLink, Badge, Card, DataTable, EmptyState, Notice, PageHeading, ReadError } from "@/components/ui/primitives";
+import { ActionLink, Badge, Card, DataTable, EmptyState, Notice, PageHeading, ReadError, Skeleton } from "@/components/ui/primitives";
 import { Metric, Metrics } from "@/components/ui/metrics";
 import type { AcademicList, AcademicRow } from "@/features/academics/model";
 import { academicPercentage, formatAcademicPercentage, markDescription } from "@/features/academics/presentation";
 import { roleLabels, rolePaths } from "@/features/auth/paths";
 import type { Identity } from "@/features/auth/server";
 import { isUuid } from "@/features/auth/validation";
+import { attendanceCounts } from "@/features/growth/model";
+import { StudentGrowth, StudyProgress } from "@/features/growth/student";
 import { sections } from "@/features/institution/model";
 import { teacherViewHref, teacherViews } from "@/features/teacher-analytics/model";
 import { academicAllocation } from "@/features/teacher-analytics/server";
@@ -81,7 +83,6 @@ export async function StudentOverview({ identity }: { identity: Identity }) {
   ]);
 
   const current = enrollments.ok ? enrollments.data.items.find((row) => row.status === "current") : undefined;
-  const history = enrollments.ok ? enrollments.data.items.filter((row) => row.status !== "current") : [];
 
   return <>
     <Card title="Current enrollment" className="border-s-[3px] border-s-primary">
@@ -90,6 +91,12 @@ export async function StudentOverview({ identity }: { identity: Identity }) {
       </SectionContent>
     </Card>
     {current && <StudentEnrollment identity={identity} scope={rowText(current, "id")} />}
+    <Suspense fallback={<Skeleton label="Loading academic history…" />}>
+      <StudentGrowth identity={identity} enrollments={enrollments} />
+    </Suspense>
+    <Suspense fallback={<Skeleton label="Loading study progress…" />}>
+      <StudyProgress identity={identity} />
+    </Suspense>
     <div className="grid items-start gap-4 md:grid-cols-2">
       <Card title="Weak areas">
         <ActionLink href="/account/student/weak-areas">Review observed performance</ActionLink>
@@ -101,20 +108,10 @@ export async function StudentOverview({ identity }: { identity: Identity }) {
         <ActionLink href="/account/student/predictions">Check forecast availability</ActionLink>
       </Card>
     </div>
-    <div className="grid items-start gap-4 md:grid-cols-2">
-      <Card title="Academic history">
-        <SectionContent result={enrollments} retry={retry}>{(list) => history.length ? <>
-          <ul className="divide-y divide-line">{history.slice(0, previewLimit).map((row) =>
-            <li key={rowText(row, "id")} className="py-2"><Placement row={row} /></li>)}</ul>
-          <Preview list={{ ...list, items: history }} href={studentPath} action="View academic history" />
-        </> : <EmptyState>No other verified enrollments are available.</EmptyState>}</SectionContent>
-        <ActionLink href="/account/student/progression">View semester progression</ActionLink>
-      </Card>
-      <Card title="Self-reported information">
-        <SectionContent result={profile} retry={retry}>{(data) => <StudentProfile profile={data} />}</SectionContent>
-        <Link href={studentPath} prefetch={false} className="ui-link text-sm">Open academic profile</Link>
-      </Card>
-    </div>
+    <Card title="Self-reported information">
+      <SectionContent result={profile} retry={retry}>{(data) => <StudentProfile profile={data} />}</SectionContent>
+      <Link href={studentPath} prefetch={false} className="ui-link text-sm">Open academic profile</Link>
+    </Card>
   </>;
 }
 
@@ -128,12 +125,7 @@ async function StudentEnrollment({ identity, scope }: { identity: Identity; scop
   ]);
   const official = results.ok ? results.data.items[0] : undefined;
   const totals = attendance.ok && attendance.data.nextOffset === null
-    ? attendance.data.items.reduce<{ attended: number; expected: number } | undefined>((sum, row) => {
-      const { attended_sessions: attended, total_sessions: expected } = row;
-      if (!sum || typeof attended !== "number" || typeof expected !== "number" ||
-          !Number.isSafeInteger(attended) || !Number.isSafeInteger(expected) || attended < 0 || expected < attended) return undefined;
-      return { attended: sum.attended + attended, expected: sum.expected + expected };
-    }, { attended: 0, expected: 0 })
+    ? attendanceCounts(attendance.data.items)
     : undefined;
   const percentage = totals ? academicPercentage(totals.attended, totals.expected) : null;
   return <>

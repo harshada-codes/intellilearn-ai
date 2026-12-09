@@ -211,3 +211,8 @@ To repeat the isolated checks with Docker Desktop and the pinned CLI available, 
 - Added a private eligibility roster and grant and revoke actions under Manage accounts. The Administrator confirms adulthood for each active, email-confirmed Student. Tutor pages and protected operations enforce the roster and retain existing ownership, provider settings, limits and context controls.
 - ESLint, TypeScript, the isolated production build and the focused Tutor eligibility suite passed. Chromium exercised the Administrator form. The suite verified same-session access changes, direct API denials and history preservation. Local advisors reported no issues and disposable cleanup was verified. No Gemini requests were made.
 - The reviewed local dry run listed only migration 20261208194304. Applied it to the original working loopback database and carried over its one existing Tutor approval. Account, role, conversation and message snapshots matched. Removed the original application's obsolete local UUID setting. Existing exam snapshots were left in place.
+
+## FR-15 Student Growth Tracker on 2026-12-09
+
+- Added academic history and SGPA and CGPA comparisons to the Student dashboard, with released assessment previews and attendance counts. Self-reported study-task completion appears in a separate card. The implementation required no migrations, new dependencies or Gemini calls.
+- Four focused model tests, targeted ESLint and TypeScript checks passed. On the original app at port 3000, the signed-out dashboard redirected to sign-in and the academic and study reads returned 401. The original Supabase health endpoint on port 54321 returned 200. Signed-in rendering against existing records remains unverified.

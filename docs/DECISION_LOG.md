@@ -159,3 +159,9 @@ Developer approval is pending for recommendations based on the existing FR-06 ra
 ## Administrator-managed Tutor eligibility on 2026-12-09
 
 Replace the original app’s environment UUID allowlist with a private eligibility roster. An Administrator must verify adulthood and explicitly grant access to an active, email-confirmed Student. Keep account approval and Tutor eligibility separate. Revocation blocks further Tutor access while retaining conversations under the existing retention policy. Carry forward the previously approved local Student. Preserve credentials, provider tier, academic context restrictions and rate limits.
+
+## FR-15 Student Growth Tracker on 2026-12-09
+
+- The academic tracker implements the existing-data scope of the Phase I report (§1.4.8 and Table 3.1). The Student dashboard shows up to six verified placements and their released semester results, attendance and assessment observations. Full records remain available in Academic Profile.
+- Each GPA comparison uses the latest eligible pair within the preview. Both observations must be of the same GPA type, on the same scale and from adjacent semesters in the same branch. Individual marks and attendance are shown with their original context. Comparable assessment sittings and attendance coverage cannot be established from the available records.
+- Show completion separately for up to three recent study plans as Student-reported counts. Existing academic and learning reads enforce live session and ownership checks. Career milestones require verified longitudinal records and remain pending.

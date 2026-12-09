@@ -1,5 +1,6 @@
 import "server-only";
 
+import { cache } from "react";
 import { readAcademics } from "@/features/academics/server";
 import type { AcademicList, AcademicResource, AcademicRole, AcademicRow } from "@/features/academics/model";
 import { readAcademicQuery } from "@/features/academics/validation";
@@ -15,10 +16,10 @@ export async function readSection<T>(query: Promise<T>): Promise<Read<T>> {
   try { return { ok: true, data: await query }; } catch { return { ok: false }; }
 }
 
-export async function academicRows(identity: Identity, role: AcademicRole, resource: AcademicResource, scope?: string) {
+export const academicRows = cache(async (identity: Identity, role: AcademicRole, resource: AcademicResource, scope?: string) => {
   const params = new URLSearchParams(scope ? { scope } : undefined);
   return await readAcademics(identity, readAcademicQuery(role, resource, params)) as AcademicList;
-}
+});
 
 export async function academicProfile(identity: Identity) {
   return await readAcademics(identity, readAcademicQuery("student", "profile", new URLSearchParams())) as AcademicRow;
