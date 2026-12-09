@@ -9,6 +9,7 @@ import { academicPercentage, formatAcademicPercentage, markDescription } from "@
 import { roleLabels, rolePaths } from "@/features/auth/paths";
 import type { Identity } from "@/features/auth/server";
 import { isUuid } from "@/features/auth/validation";
+import { careerGuidancePath } from "@/features/career-guidance/model";
 import { attendanceCounts } from "@/features/growth/model";
 import { StudentGrowth, StudyProgress } from "@/features/growth/student";
 import { sections } from "@/features/institution/model";
@@ -110,6 +111,9 @@ export async function StudentOverview({ identity }: { identity: Identity }) {
       </Card>
       <Card title="Skill Gap Analysis">
         <ActionLink href={skillGapPath}>Compare skills with career roles</ActionLink>
+      </Card>
+      <Card title="Career Guidance">
+        <ActionLink href={careerGuidancePath}>Explore career paths and learning roadmaps</ActionLink>
       </Card>
     </div>
     <Card title="Self-reported information">

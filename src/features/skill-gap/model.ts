@@ -29,11 +29,10 @@ export function skillKey(value: string) {
   return value.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-export function buildWorkspace({ roles, skills, competencies, roleCodes, revision }: WorkspaceRecords) {
+export function compareCareerRoles({ roles, skills, competencies }: Pick<WorkspaceRecords, "roles" | "skills" | "competencies">) {
   const reported = new Set(skills.map(skillKey));
   const verified = new Set(competencies.map(({ code }) => code));
-  const preferred = new Set(roleCodes);
-  const analyses = roles.filter(({ code }) => preferred.has(code)).map(({ requirements, ...role }) => {
+  return roles.map(({ requirements, ...role }) => {
     const verifiedMatches: Requirement[] = [];
     const reportedMatches: Requirement[] = [];
     const missing: Requirement[] = [];
@@ -44,6 +43,11 @@ export function buildWorkspace({ roles, skills, competencies, roleCodes, revisio
     }
     return { ...role, verifiedMatches, reportedMatches, missing };
   });
+}
+
+export function buildWorkspace({ roles, skills, competencies, roleCodes, revision }: WorkspaceRecords) {
+  const preferred = new Set(roleCodes);
+  const analyses = compareCareerRoles({ roles: roles.filter(({ code }) => preferred.has(code)), skills, competencies });
 
   return {
     skills, competencies, roleCodes, revision, analyses,
@@ -53,3 +57,4 @@ export function buildWorkspace({ roles, skills, competencies, roleCodes, revisio
 }
 
 export type SkillGapWorkspace = ReturnType<typeof buildWorkspace>;
+export type CareerRoleComparison = ReturnType<typeof compareCareerRoles>[number];

@@ -229,3 +229,9 @@ To repeat the isolated checks with Docker Desktop and the pinned CLI available, 
 - Applied the additive migration and imported two source-backed benchmarks on the original local Supabase project. Verified all six private tables have deny-by-default RLS and the local advisors reported no warnings.
 - Three model tests and the signed-in application check passed on port 3000. The check covered dashboard rendering, saved preferences, preservation of academic skills, competency precedence, verified resource links, stale saves, ownership and role restrictions. The test removed its temporary accounts. [Workflow and verification](SKILL_GAP_ANALYSIS.md)
 - The developer confirmed manual Student dashboard verification on the original application.
+
+## FR-09 Career Guidance on 2026-12-09
+
+- Added Career Guidance to the Student dashboard and navigation. Each suggested path includes its evidence, role-specific learning priorities, benchmark source and available verified resources. Recommendations are generated on read from existing records. No migration or external AI call was required.
+- Passed targeted ESLint, `npm.cmd run typecheck`, the three FR-08 model tests and the signed-in FR-08/09 application check on port 3000. The application check covered interest-only and competency-based discovery, preferred paths, roadmap ordering, resources, dashboard entry, role restrictions and cross-account isolation. Temporary test accounts were removed.
+- The developer manually verified both career paths on the original application.

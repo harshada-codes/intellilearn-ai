@@ -9,7 +9,7 @@ export function skillGapUnavailable() {
   return new RequestError(503, "skill_gap_unavailable", "Skill Gap Analysis is temporarily unavailable. Try again.");
 }
 
-export async function skillGapWorkspace(identity: Identity, input?: ReturnType<typeof readSkillGapPreferences>) {
+export async function readSkillGapRecords(identity: Identity, input?: ReturnType<typeof readSkillGapPreferences>) {
   const { data, error } = await operatorClient().rpc("skill_gap_student", {
     p_actor: identity.user, p_session: identity.session, p_revision: input?.expectedRevision,
     p_skills: input?.skills, p_role_codes: input?.roleCodes,
@@ -23,5 +23,9 @@ export async function skillGapWorkspace(identity: Identity, input?: ReturnType<t
   }
   if (error?.code === "22023") throw new RequestError(400, "invalid_input", "Check your skills and preferred roles.");
   if (error || !data) throw skillGapUnavailable();
-  return buildWorkspace(data as WorkspaceRecords);
+  return data as WorkspaceRecords;
+}
+
+export async function skillGapWorkspace(identity: Identity, input?: ReturnType<typeof readSkillGapPreferences>) {
+  return buildWorkspace(await readSkillGapRecords(identity, input));
 }

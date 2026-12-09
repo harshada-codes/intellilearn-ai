@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { Badge, Button, Card, EmptyState, FormField, Notice, fieldClass } from "@/components/ui/primitives";
 import { maxPreferredRoles, maxSkills, skillGapApi, skillGapPath, skillKey, type SkillGapWorkspace } from "./model";
+import { SkillResources } from "./resources";
 
 type Analysis = SkillGapWorkspace["analyses"][number];
 
@@ -14,12 +15,7 @@ function Priorities({ title, items, empty }: {
     {items.length ? <ul className="divide-y divide-line">
       {items.map(({ code, name, resources }) => <li key={code} className="space-y-1 py-2">
         <p className="font-medium">{name}</p>
-        {resources.length ? <ul className="space-y-1 text-sm">
-          {resources.map(({ title, url, publisher, verifiedOn }) => <li key={url}>
-            <a href={url} className="ui-link">{title}</a>
-            <span className="text-muted"> · {publisher} · checked {verifiedOn}</span>
-          </li>)}
-        </ul> : <p className="text-sm text-muted">No verified learning resource is available for this skill.</p>}
+        <SkillResources resources={resources} />
       </li>)}
     </ul> : <p className="text-sm text-muted">{empty}</p>}
   </section>;

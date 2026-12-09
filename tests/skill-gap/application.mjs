@@ -8,6 +8,7 @@ import { createClient } from "@supabase/supabase-js";
 
 const origin = "http://127.0.0.1:3000";
 const api = "http://127.0.0.1:54321";
+const guidancePath = "/account/student/career-guidance";
 const { fetch } = globalThis;
 assert.equal(process.env.INTELLILEARN_APP_ORIGIN, origin);
 assert.equal(process.env.NEXT_PUBLIC_SUPABASE_URL, api);
@@ -54,21 +55,44 @@ async function request(expected, actor, body, requestOrigin = origin) {
   return payload.data ?? payload.error;
 }
 
+async function page(path, actor) {
+  return fetch(origin + path, { headers: actor ? { cookie: actor.cookie() } : {}, redirect: "manual" });
+}
+
+async function guidance(actor) {
+  const response = await page(guidancePath, actor);
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  return (html.match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0] ?? "").replaceAll("<!-- -->", "");
+}
+
 try {
   await request(401);
   const student = await account("student");
   const peer = await account("student");
   const teacher = await account("teacher");
   await request(403, teacher);
-  sql(`insert into public.student_profiles (user_id, enrollment_number, skills)
-    values ('${student.id}', 'FR08-${student.id}', array['Prior academic skill']);`);
+  sql(`insert into public.student_profiles (user_id, enrollment_number, skills, interests)
+    values ('${student.id}', 'FR08-${student.id}', array['Prior academic skill'], array['Data science']);`);
   const initial = await request(200, student);
   assert.deepEqual(initial.skills, ["Prior academic skill"]);
   assert.deepEqual(initial.analyses, []);
   assert.equal(initial.revision, 0);
+  const interestOnly = await guidance(student);
+  assert.match(interestOnly, /<h2[^>]*>Data Scientists<\/h2>/);
+  assert.match(interestOnly, /Your interests match the role or its benchmark skills \(Data science\)/);
+  assert.doesNotMatch(interestOnly, /<h2[^>]*>Software Developers<\/h2>/);
+  const empty = await guidance(peer);
+  assert.match(empty, /No paths match your profile/);
+  assert.doesNotMatch(empty, /Data science|Learning roadmap/);
+
   assert.ok((await student.client.rpc("skill_gap_student", { p_actor: student.id, p_session: randomUUID() })).error);
   sql(`insert into intellilearn_skills.student_competencies (user_id, skill_code, issuer, evidence_reference, verified_on)
     values ('${student.id}', 'git', 'Fixture issuer', 'Fixture evidence', current_date);`);
+  const discovery = await guidance(student);
+  assert.match(discovery, /<h2[^>]*>Software Developers<\/h2>/);
+  assert.match(discovery, /Verified competencies in your profile match this benchmark/);
+  assert.ok(discovery.indexOf(">Data Scientists</h2>") < discovery.indexOf(">Software Developers</h2>"));
 
   const input = { expectedRevision: 0, skills: ["Python"], roleCodes: ["15-1252.00", "15-2051.00"] };
   await request(403, student, input, "http://127.0.0.1:1");
@@ -88,25 +112,40 @@ try {
   assert.deepEqual((await request(200, peer)).skills, []);
 
   for (const path of ["/account/student", "/account/student/skill-gap"]) {
-    const response = await fetch(origin + path, { headers: { cookie: student.cookie() }, redirect: "manual" });
+    const response = await page(path, student);
     assert.equal(response.status, 200);
     const html = await response.text();
     assert.match(html, /Skill Gap Analysis/);
     if (path.endsWith("/skill-gap")) {
       assert.match(html, /Self-reported matches/);
       assert.match(html, /The SQL Language/);
+    } else {
+      assert.match(html, /Explore career paths and learning roadmaps/);
     }
   }
-  const redirect = await fetch(origin + "/account/student/skill-gap", { redirect: "manual" });
+  const personalized = await guidance(student);
+  assert.match(personalized, /You saved this role as a preference/);
+  assert.match(personalized, /Self-reported skills in your profile match this benchmark/);
+  assert.match(personalized, /Learn skills missing from your profile[\s\S]*The SQL Language[\s\S]*Practise and document self-reported skills[\s\S]*The Python Tutorial[\s\S]*Apply verified competencies in practice/);
+  assert.match(personalized, /https:\/\/www\.postgresql\.org\/docs\/current\/tutorial-sql\.html/);
+  assert.match(await guidance(peer), /No paths match your profile/);
+
+  const redirect = await page("/account/student/skill-gap");
   assert.equal(redirect.status, 307);
   assert.equal(redirect.headers.get("location"), "/auth/login");
+  for (const [actor, location] of [[undefined, "/auth/login"], [teacher, "/account/unauthorized"]]) {
+    const response = await page(guidancePath, actor);
+    assert.equal(response.status, 307);
+    assert.equal(response.headers.get("location"), location);
+  }
   const cleared = await request(200, student, { expectedRevision: 1, skills: [], roleCodes: [] });
   assert.deepEqual(cleared.analyses, []);
   assert.equal(cleared.competencies[0].code, "git");
   assert.equal(sql(`select skills[1] from public.student_profiles where user_id = '${student.id}';`), "Prior academic skill");
   sql(`update public.profiles set account_status = 'suspended' where id = '${student.id}';`);
   await request(403, student);
-  console.log("FR-08 signed-in comparisons, ownership, validation, role checks, persistence, and dashboard render passed.");
+  assert.equal((await page(guidancePath, student)).status, 307);
+  console.log("FR-08 and FR-09 signed-in comparisons, career roadmaps, ownership, validation, role checks, persistence, and dashboard render passed.");
 } finally {
   const cleanup = await Promise.allSettled(created.map(async (id) => {
     sql(`delete from public.student_profiles where user_id = '${id}';`);
