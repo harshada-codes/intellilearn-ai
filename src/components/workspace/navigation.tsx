@@ -16,6 +16,7 @@ import { projectRecommendationsPath } from "@/features/project-recommendations/p
 import { hackathonAdminPath, hackathonPath } from "@/features/hackathons/model";
 import { internshipAdminPath, internshipPath } from "@/features/internships/model";
 import { placementManagePath, placementPath } from "@/features/placements/model";
+import { companyManagePath, companyPath } from "@/features/companies/paths";
 
 type NavItem = { href: string; label: string; icon: LucideIcon };
 
@@ -31,6 +32,7 @@ const roleNavigation: Record<Role, readonly NavItem[]> = {
     { href: hackathonPath, label: "Hackathon Recommendations", icon: Compass },
     { href: internshipPath, label: "Internship Guidance", icon: Compass },
     { href: placementPath, label: "Placement Recommendations", icon: Compass },
+    { href: companyPath, label: "Company Knowledge Base", icon: Building2 },
     { href: "/account/student/ai-tutor", label: "AI Tutor", icon: MessageCircle },
     { href: "/account/student/predictions", label: "Performance prediction", icon: ChartLine },
   ],
@@ -49,8 +51,12 @@ const roleNavigation: Record<Role, readonly NavItem[]> = {
     { href: hackathonAdminPath, label: "Manage Hackathons", icon: Compass },
     { href: internshipAdminPath, label: "Manage Internships", icon: Compass },
     { href: placementManagePath("administrator"), label: "Manage Placements", icon: Compass },
+    { href: companyManagePath("administrator"), label: "Manage Companies", icon: Building2 },
   ],
-  placement_officer: [{ href: placementManagePath("placement_officer"), label: "Manage Placements", icon: Compass }],
+  placement_officer: [
+    { href: placementManagePath("placement_officer"), label: "Manage Placements", icon: Compass },
+    { href: companyManagePath("placement_officer"), label: "Manage Companies", icon: Building2 },
+  ],
   recruiter: [{ href: placementManagePath("recruiter"), label: "Recruiter Placements", icon: Compass }],
 };
 

@@ -17,6 +17,7 @@ import { projectRecommendationsPath } from "@/features/project-recommendations/p
 import { hackathonPath } from "@/features/hackathons/model";
 import { internshipPath } from "@/features/internships/model";
 import { placementManagePath, placementPath } from "@/features/placements/model";
+import { companyManagePath, companyPath } from "@/features/companies/paths";
 import { teacherViewHref, teacherViews } from "@/features/teacher-analytics/model";
 import { academicAllocation } from "@/features/teacher-analytics/server";
 import { skillGapPath } from "@/features/skill-gap/model";
@@ -130,6 +131,9 @@ export async function StudentOverview({ identity }: { identity: Identity }) {
       </Card>
       <Card title="Placement Recommendations">
         <ActionLink href={placementPath}>Explore graduate jobs and campus placements</ActionLink>
+      </Card>
+      <Card title="Company Knowledge Base">
+        <ActionLink href={companyPath}>Explore companies and interview preparation</ActionLink>
       </Card>
     </div>
     <Card title="Self-reported information">
@@ -347,6 +351,7 @@ export async function CareerRoleOverview({ role, identity }: { role: "placement_
     </Card>
     <Card title={placement ? "Placement workspace" : "Recruitment workspace"}>
       <ActionLink href={placementManagePath(role)}>{placement ? "Review and publish placements" : "Submit and track placements"}</ActionLink>
+      {placement && <ActionLink href={companyManagePath("placement_officer")}>Manage company profiles</ActionLink>}
     </Card>
   </div>;
 }

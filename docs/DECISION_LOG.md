@@ -201,3 +201,8 @@ Replace the original app’s environment UUID allowlist with a private eligibili
 
 - Reuse the FR-11 and FR-12 catalog pattern, FR-08 skills, FR-09 paths, and released academic evidence. Require separate source verification and publication. Recruiters submit their own verified company's postings. Placement Officers and Administrators review and manage listing visibility. Private bookmarks and academic evidence remain Student-scoped.
 - Compare exact published branch restrictions and same-scale CGPA. Batch restrictions and criteria outside the verified evidence require manual confirmation. Publish the two reviewed graduate roles through a rerunnable reference import. [Workflow and sources](PLACEMENT_RECOMMENDATIONS.md)
+
+## FR-14 Company Knowledge Base on 2026-12-09
+
+- Phase I Table 3.1 and the detailed module description call for company and role preparation. Use manually reviewed employer sources for profiles and one scoped hiring summary per company where available. Store original practice suggestions separately and do not infer recruitment steps, candidate experiences or compensation.
+- Reuse published FR-13 postings by matching trimmed, case-insensitive company names. Display role requirements with their own sources and compute preparation from FR-08 and FR-09 using the existing placement matching logic. Keep bookmarks scoped to the Student. Authorize Administrator and Placement Officer review, publication and withdrawal under the existing live-session checks, with revisions and an event recorded on every catalog write. [Sources and workflow](COMPANY_KNOWLEDGE_BASE.md)

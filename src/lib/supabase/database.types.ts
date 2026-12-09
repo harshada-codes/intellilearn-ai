@@ -997,6 +997,15 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            "company_knowledge": {
+                Args: {
+                    "p_action": string;
+                    "p_actor": string;
+                    "p_input": Json;
+                    "p_session": string;
+                };
+                Returns: Json;
+            };
             "placement_opportunities": {
                 Args: {
                     "p_action": string;
