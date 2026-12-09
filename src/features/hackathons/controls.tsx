@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { Button, fieldClass, FormField, Notice } from "@/components/ui/primitives";
 import { hackathonAdminApi, hackathonApi, modes, type ManagedOpportunity } from "./model";
 
-async function update(path: string, body: Record<string, unknown>) {
+export async function updateOpportunity(path: string, body: Record<string, unknown>) {
   const response = await fetch(path, {
     method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
   });
@@ -13,7 +13,9 @@ async function update(path: string, body: Record<string, unknown>) {
   if (!response.ok) throw new Error(payload.error?.message ?? "The change could not be saved.");
 }
 
-export function Bookmark({ id, bookmarked, name }: { id: string; bookmarked: boolean; name: string }) {
+export function Bookmark({ id, bookmarked, name, api = hackathonApi }: {
+  id: string; bookmarked: boolean; name: string; api?: string;
+}) {
   const router = useRouter();
   const [saved, setSaved] = useState(bookmarked);
   const [pending, setPending] = useState(false);
@@ -23,7 +25,7 @@ export function Bookmark({ id, bookmarked, name }: { id: string; bookmarked: boo
     setError("");
     setPending(true);
     try {
-      await update(hackathonApi, { id, bookmarked: !saved });
+      await updateOpportunity(api, { id, bookmarked: !saved });
       setSaved(!saved);
       router.refresh();
     } catch (error) {
@@ -60,7 +62,7 @@ export function OpportunityForm({ opportunity }: { opportunity?: ManagedOpportun
     setError("");
     setSaved(false);
     try {
-      await update(hackathonAdminApi, {
+      await updateOpportunity(hackathonAdminApi, {
         ...Object.fromEntries(input), verified, closed_early,
         ...(opportunity ? { id: opportunity.id, revision: opportunity.revision } : {}),
       });

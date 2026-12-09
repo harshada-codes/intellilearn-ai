@@ -997,6 +997,15 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            "internship_opportunities": {
+                Args: {
+                    "p_action": string;
+                    "p_actor": string;
+                    "p_input": Json;
+                    "p_session": string;
+                };
+                Returns: Json;
+            };
             "hackathon_opportunities": {
                 Args: {
                     "p_action": string;

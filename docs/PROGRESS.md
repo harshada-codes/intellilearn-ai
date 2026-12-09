@@ -249,3 +249,10 @@ To repeat the isolated checks with Docker Desktop and the pinned CLI available, 
 - Added Student discovery, profile-based explanations, domain/mode/status filters, and private bookmarks. Added Administrator catalog review and withdrawal. Applied the additive FR-11 migration to the original local Supabase stack and imported two opportunities with organizer-backed registration details. [Catalog and workflow](HACKATHON_RECOMMENDATIONS.md)
 - Targeted ESLint, TypeScript, both FR-11 model tests and the signed-in suite on port 3000 passed. Chromium verified bookmarking, persistence after navigation, and Administrator withdrawal. The suite also checked interest and skill matches, filter combinations, role restrictions, bookmark privacy, and suppression of withdrawn registration links. Local database security and performance advisors found no warnings.
 - The developer confirmed manual verification on the original app.
+
+## FR-12 Internship Guidance on 2026-12-09
+
+- Added a Student dashboard link, source-backed recommendations, required-skill comparisons, preparation priorities, filters and private bookmarks. Added Administrator verification, revision-checked edits and withdrawal. [Workflow and sources](INTERNSHIP_GUIDANCE.md)
+- Applied additive migration 20261209140052 and imported two official-source listings on the original local Supabase stack. Both private tables have RLS and deny direct anonymous and authenticated reads. The local security and performance advisors reported no warnings.
+- TypeScript, targeted ESLint, both FR-11 model tests and the signed-in FR-12 application and Chrome check passed on port 3000. The check covered the dashboard entry, profile matches, filters, stipend verification, role restrictions, bookmark privacy and persistence, withdrawal, and an expired date-only listing. Temporary fixtures were removed.
+- The developer confirmed manual verification on the original application.

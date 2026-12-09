@@ -191,3 +191,8 @@ Replace the original app’s environment UUID allowlist with a private eligibili
 
 - Use organizer websites and organizer-managed registration listings as the source of truth. Administrators review and update the catalog using the existing live-session and database role checks. Registration status follows confirmed timestamps and any confirmed early closure. Withdrawing verification retains bookmarks and removes registration links and discovery visibility.
 - Reuse FR-08 and FR-09 plus Academic Profile interests and goals for explanations and ranking. Keep bookmark ownership in the database. Store reviewed event data in the catalog through an optional reference import. Use no external API, automated scraping or Gemini. [Catalog maintenance and sources](HACKATHON_RECOMMENDATIONS.md)
+
+## FR-12 Internship Guidance on 2026-12-09
+
+- Use public employer or programme notices and an Administrator-reviewed catalog. Keep internship and bookmark records in a separate private schema using FR-11's live-role and revision checks. Record source-verified stipend details only, preserve date-only deadlines and keep private bookmarks when verification is withdrawn.
+- Reuse FR-08 competencies and FR-09 career paths. Compare explicitly listed required skills, and use published focus areas and related career-path gaps to guide preparation when the employer provides no fixed skill list. Keep eligibility review with the applicant and employer. Use manual source review with zero Gemini or paid API calls. [Workflow and sources](INTERNSHIP_GUIDANCE.md)

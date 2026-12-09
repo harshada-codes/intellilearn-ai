@@ -17,7 +17,7 @@ export function readBookmark(input: Record<string, unknown>) {
   return { id: input.id, bookmarked: input.bookmarked };
 }
 
-function text(value: unknown, label: string, length: number) {
+export function text(value: unknown, label: string, length: number) {
   if (typeof value !== "string" || !value.trim() || value.trim().length > length ||
       [...value].some((char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) {
     invalid("Enter " + label + " up to " + length + " characters.");
@@ -25,7 +25,7 @@ function text(value: unknown, label: string, length: number) {
   return value.trim();
 }
 
-function officialUrl(value: unknown) {
+export function officialUrl(value: unknown) {
   const input = text(value, "an official HTTPS URL", 2048);
   const parsed = URL.parse(input);
   if (!parsed || parsed.protocol !== "https:" || parsed.username || parsed.password ||
@@ -33,7 +33,7 @@ function officialUrl(value: unknown) {
   return parsed.href;
 }
 
-function timestamp(value: unknown, label: string) {
+export function timestamp(value: unknown, label: string) {
   if (value === "") return null;
   const candidate = text(value, label, 25);
   const date = candidate.slice(0, 10);
@@ -46,7 +46,7 @@ function timestamp(value: unknown, label: string) {
   return new Date(candidate).toISOString();
 }
 
-function tags(value: unknown, limit: number, label: string) {
+export function tags(value: unknown, limit: number, label: string) {
   if (value === "") return [];
   const entries = text(value, label, 1500).split(",").map((part) => text(part, label, 80));
   if (entries.length > limit) invalid("Enter up to " + limit + " " + label + ".");
