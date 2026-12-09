@@ -15,6 +15,7 @@ import { skillGapPath } from "@/features/skill-gap/model";
 import { projectRecommendationsPath } from "@/features/project-recommendations/paths";
 import { hackathonAdminPath, hackathonPath } from "@/features/hackathons/model";
 import { internshipAdminPath, internshipPath } from "@/features/internships/model";
+import { placementManagePath, placementPath } from "@/features/placements/model";
 
 type NavItem = { href: string; label: string; icon: LucideIcon };
 
@@ -29,6 +30,7 @@ const roleNavigation: Record<Role, readonly NavItem[]> = {
     { href: projectRecommendationsPath, label: "Project Recommendations", icon: FolderKanban },
     { href: hackathonPath, label: "Hackathon Recommendations", icon: Compass },
     { href: internshipPath, label: "Internship Guidance", icon: Compass },
+    { href: placementPath, label: "Placement Recommendations", icon: Compass },
     { href: "/account/student/ai-tutor", label: "AI Tutor", icon: MessageCircle },
     { href: "/account/student/predictions", label: "Performance prediction", icon: ChartLine },
   ],
@@ -46,9 +48,10 @@ const roleNavigation: Record<Role, readonly NavItem[]> = {
     { href: "/account/administrator/prediction-models", label: "Prediction models", icon: ChartLine },
     { href: hackathonAdminPath, label: "Manage Hackathons", icon: Compass },
     { href: internshipAdminPath, label: "Manage Internships", icon: Compass },
+    { href: placementManagePath("administrator"), label: "Manage Placements", icon: Compass },
   ],
-  placement_officer: [],
-  recruiter: [],
+  placement_officer: [{ href: placementManagePath("placement_officer"), label: "Manage Placements", icon: Compass }],
+  recruiter: [{ href: placementManagePath("recruiter"), label: "Recruiter Placements", icon: Compass }],
 };
 
 function isWithin(path: string, href: string) {

@@ -37,7 +37,8 @@ export type ManagedInternship = Internship & { revision: number };
 export type StudentInternship = (Internship | Pick<Internship, "id" | "title" | "verified_at">) & { bookmarked: boolean };
 export type InternshipProfile = { records: WorkspaceRecords; interests: string[] };
 
-export function applicationStatus(listing: StudentInternship | Internship, now: number): Status {
+export function applicationStatus(listing: Pick<Internship, "verified_at" | "deadline_at" | "deadline_on" | "application_state">
+  | Pick<Internship, "verified_at">, now: number): Status {
   if (!listing.verified_at || !("application_state" in listing)) return "withdrawn";
   if (listing.deadline_at && now >= Date.parse(listing.deadline_at)) return "closed";
   if (listing.deadline_on) {

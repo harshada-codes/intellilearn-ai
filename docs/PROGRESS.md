@@ -256,3 +256,9 @@ To repeat the isolated checks with Docker Desktop and the pinned CLI available, 
 - Applied additive migration 20261209140052 and imported two official-source listings on the original local Supabase stack. Both private tables have RLS and deny direct anonymous and authenticated reads. The local security and performance advisors reported no warnings.
 - TypeScript, targeted ESLint, both FR-11 model tests and the signed-in FR-12 application and Chrome check passed on port 3000. The check covered the dashboard entry, profile matches, filters, stipend verification, role restrictions, bookmark privacy and persistence, withdrawal, and an expired date-only listing. Temporary fixtures were removed.
 - The developer confirmed manual verification on the original application.
+
+## FR-13 Placement Recommendations on 2026-12-09
+
+- Implemented graduate opportunity discovery, academic eligibility, skill and career-path explanations, preparation priorities, filters and private bookmarks. Added Recruiter submissions and Placement Officer and Administrator verification, publication and withdrawal.
+- Applied the additive placement migration on the original local stack at port 3000 and imported two reviewed employer postings. Verified that the reference import is idempotent and the private tables have no direct client grants. [Workflow and sources](PLACEMENT_RECOMMENDATIONS.md)
+- ESLint, TypeScript, FR-11 and FR-13 model tests, and the signed-in FR-13 HTTP suite passed. Local Supabase advisors reported no warnings. The optional Chrome run disconnected from its debugger, so the HTTP suite verified the rendered role pages and bookmark behavior through the API. Graduation batch remains undetermined where the employer requires one because Academic Profile has no verified batch.

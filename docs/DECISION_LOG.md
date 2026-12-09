@@ -196,3 +196,8 @@ Replace the original app’s environment UUID allowlist with a private eligibili
 
 - Use public employer or programme notices and an Administrator-reviewed catalog. Keep internship and bookmark records in a separate private schema using FR-11's live-role and revision checks. Record source-verified stipend details only, preserve date-only deadlines and keep private bookmarks when verification is withdrawn.
 - Reuse FR-08 competencies and FR-09 career paths. Compare explicitly listed required skills, and use published focus areas and related career-path gaps to guide preparation when the employer provides no fixed skill list. Keep eligibility review with the applicant and employer. Use manual source review with zero Gemini or paid API calls. [Workflow and sources](INTERNSHIP_GUIDANCE.md)
+
+## FR-13 Placement Recommendations on 2026-12-09
+
+- Reuse the FR-11 and FR-12 catalog pattern, FR-08 skills, FR-09 paths, and released academic evidence. Require separate source verification and publication. Recruiters submit their own verified company's postings. Placement Officers and Administrators review and manage listing visibility. Private bookmarks and academic evidence remain Student-scoped.
+- Compare exact published branch restrictions and same-scale CGPA. Batch restrictions and criteria outside the verified evidence require manual confirmation. Publish the two reviewed graduate roles through a rerunnable reference import. [Workflow and sources](PLACEMENT_RECOMMENDATIONS.md)
