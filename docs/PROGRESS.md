@@ -216,3 +216,9 @@ To repeat the isolated checks with Docker Desktop and the pinned CLI available, 
 
 - Added academic history and SGPA and CGPA comparisons to the Student dashboard, with released assessment previews and attendance counts. Self-reported study-task completion appears in a separate card. The implementation required no migrations, new dependencies or Gemini calls.
 - Four focused model tests, targeted ESLint and TypeScript checks passed. On the original app at port 3000, the signed-out dashboard redirected to sign-in and the academic and study reads returned 401. The original Supabase health endpoint on port 54321 returned 200. Signed-in rendering against existing records remains unverified.
+
+## FR-05 Granada research benchmark on 2026-12-09
+
+- Verified the deposited ZIP against Zenodo's MD5 and checked one-to-one within-cohort attendance and label joins. Trained on 73 students from 2024/25 and scored 72 of 82 from 2025/26. Ten later records had no final mark. The feature is the attendance percentage for the first four numbered lab slots. The target is the semester-end course grade rescaled from 0–10 to 0–100. [Dataset release](https://zenodo.org/records/23403842)
+- Held-out MAE, RMSE and R² respectively were 15.8305, 20.1074 and −0.0090 for the mean baseline, 14.3502, 19.0786 and 0.0916 for Linear Regression, 14.4205, 19.4452 and 0.0564 for Random Forest, and 14.3499, 19.4873 and 0.0523 for Gradient Boosting. The archived source and reproduction script are under ignored `ml/private/granada-research/`. These results apply to the Granada holdout. No artifact was staged or activated for Student predictions.
+- Added Research Model Evaluation to the Administrator Prediction Models page. Targeted ESLint and server-render checks passed. The signed-out route on port 3000 redirected to sign-in. Signed-in browser rendering was outside this check.

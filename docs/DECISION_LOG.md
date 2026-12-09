@@ -165,3 +165,8 @@ Replace the original app’s environment UUID allowlist with a private eligibili
 - The academic tracker implements the existing-data scope of the Phase I report (§1.4.8 and Table 3.1). The Student dashboard shows up to six verified placements and their released semester results, attendance and assessment observations. Full records remain available in Academic Profile.
 - Each GPA comparison uses the latest eligible pair within the preview. Both observations must be of the same GPA type, on the same scale and from adjacent semesters in the same branch. Individual marks and attendance are shown with their original context. Comparable assessment sittings and attendance coverage cannot be established from the available records.
 - Show completion separately for up to three recent study plans as Student-reported counts. Existing academic and learning reads enforce live session and ownership checks. Career milestones require verified longitudinal records and remain pending.
+
+## FR-05 Granada research benchmark on 2026-12-09
+
+- Limited the CC BY-NC-ND 4.0 benchmark to private noncommercial analysis of the first four numbered lab attendance slots. The release provides neither grade release timestamps nor cross-cohort Student linkage. The two-cohort experiment uses a separate evaluation script and leaves SPPU validation and production eligibility unchanged. [Dataset release](https://zenodo.org/records/23403842) · [License](https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode.en)
+- Selected Linear Regression as the preferred experimental model based on the lowest held-out RMSE and highest R². The Administrator page shows only aggregate research results and source attribution.
