@@ -1,5 +1,9 @@
 import type { AcademicRow } from "../academics/model";
 
+export function placementLabel(enrollment: AcademicRow) {
+  return `${enrollment.branch} · Semester ${enrollment.semester} · Division ${enrollment.label}`;
+}
+
 export const gradeFields = ["sgpa", "cgpa"] as const;
 type GradeField = (typeof gradeFields)[number];
 

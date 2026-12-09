@@ -16,8 +16,9 @@ export async function readSection<T>(query: Promise<T>): Promise<Read<T>> {
   try { return { ok: true, data: await query }; } catch { return { ok: false }; }
 }
 
-export const academicRows = cache(async (identity: Identity, role: AcademicRole, resource: AcademicResource, scope?: string) => {
+export const academicRows = cache(async (identity: Identity, role: AcademicRole, resource: AcademicResource, scope?: string, offset?: number) => {
   const params = new URLSearchParams(scope ? { scope } : undefined);
+  if (offset !== undefined) params.set("offset", String(offset));
   return await readAcademics(identity, readAcademicQuery(role, resource, params)) as AcademicList;
 });
 

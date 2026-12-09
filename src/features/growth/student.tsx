@@ -3,9 +3,9 @@ import type { AcademicList, AcademicRow } from "@/features/academics/model";
 import { academicPercentage, formatAcademicPercentage, markDescription } from "@/features/academics/presentation";
 import type { Identity } from "@/features/auth/server";
 import { academicRows, readSection, type Read } from "@/features/dashboard/data";
-import { learningPage, type Plan, type Plans } from "@/features/personalized-learning/model";
-import { learningOperation } from "@/features/personalized-learning/server";
-import { attendanceCounts, gradeComparison, gradeFields, gradeValue } from "./model";
+import { learningPage } from "@/features/personalized-learning/model";
+import { attendanceCounts, gradeComparison, gradeFields, gradeValue, placementLabel } from "./model";
+import { semesterResult, studyPlan, studyPlans } from "./server";
 
 const enrollmentLimit = 6;
 const markLimit = 6;
@@ -14,19 +14,15 @@ const number = new Intl.NumberFormat("en", { maximumFractionDigits: 4, signDispl
 
 async function enrollmentEvidence(identity: Identity, enrollment: AcademicRow) {
   const scope = String(enrollment.id);
-  const [results, marks, attendance] = await Promise.all([
-    readSection(academicRows(identity, "student", "results", scope)),
+  const [official, marks, attendance] = await Promise.all([
+    semesterResult(identity, enrollment),
     readSection(academicRows(identity, "student", "marks", scope)),
     readSection(academicRows(identity, "student", "attendance-totals", scope)),
   ]);
-  return { enrollment, results, result: results.ok ? results.data.items[0] : undefined, marks, attendance };
+  return { enrollment, ...official, marks, attendance };
 }
 
 type Evidence = Awaited<ReturnType<typeof enrollmentEvidence>>;
-
-function placementLabel(enrollment: AcademicRow) {
-  return `${enrollment.branch} · Semester ${enrollment.semester} · Division ${enrollment.label}`;
-}
 
 function Bar({ value, max }: { value: number; max: number }) {
   return <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-track">
@@ -134,11 +130,11 @@ function AcademicHistory({ enrollments, history }: { enrollments: AcademicList; 
 }
 
 export async function StudyProgress({ identity }: { identity: Identity }) {
-  const result = await readSection(learningOperation<Plans>(identity, "student", "list"));
+  const result = await studyPlans(identity);
   const plans = result.ok ? [result.data.currentPlan, ...result.data.items].filter((plan) => plan !== null) : [];
   const preview = await Promise.all(plans.slice(0, planLimit).map(async (plan) => ({
     plan,
-    detail: await readSection(learningOperation<Pick<Plan, "progress">>(identity, "student", "detail", { planId: plan.id })),
+    detail: await studyPlan(identity, plan.id),
   })));
 
   return <Card title="Self-reported study progress">

@@ -12,6 +12,7 @@ import { isUuid } from "@/features/auth/validation";
 import { careerGuidancePath } from "@/features/career-guidance/model";
 import { attendanceCounts } from "@/features/growth/model";
 import { StudentGrowth, StudyProgress } from "@/features/growth/student";
+import { journeyPath } from "@/features/journey/model";
 import { sections } from "@/features/institution/model";
 import { projectRecommendationsPath } from "@/features/project-recommendations/paths";
 import { hackathonPath } from "@/features/hackathons/model";
@@ -98,9 +99,14 @@ export async function StudentOverview({ identity }: { identity: Identity }) {
       </SectionContent>
     </Card>
     {current && <StudentEnrollment identity={identity} scope={rowText(current, "id")} />}
-    <Suspense fallback={<Skeleton label="Loading academic history…" />}>
-      <StudentGrowth identity={identity} enrollments={enrollments} />
-    </Suspense>
+    <Card title="Student Journey Memory">
+      <ActionLink href={journeyPath}>View your journey timeline</ActionLink>
+    </Card>
+    <div id="growth-tracker" className="scroll-mt-20">
+      <Suspense fallback={<Skeleton label="Loading academic history…" />}>
+        <StudentGrowth identity={identity} enrollments={enrollments} />
+      </Suspense>
+    </div>
     <Suspense fallback={<Skeleton label="Loading study progress…" />}>
       <StudyProgress identity={identity} />
     </Suspense>
